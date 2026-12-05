@@ -1,1 +1,320 @@
-
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P151 我在這裡 | I'm Here</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{font-family:system-ui,sans-serif;color:#173e36;background:#f5f7f0;--ink:#173e36;--green:#215847;--line:#d8e4d9}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header,main,footer{max-width:1170px;margin:auto;padding-inline:clamp(16px,4vw,54px)}header{display:flex;align-items:center;justify-content:space-between;padding-block:19px;border-bottom:1px solid var(--line)}.brand{font-size:20px;font-weight:750}.brand span{margin-left:.65rem;font-size:14px;font-weight:500;color:#526b61}.tag{font-size:13px;color:#526b61}main{padding-block:clamp(22px,5vw,64px);display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:clamp(18px,4vw,55px);align-items:start}h1{margin:.4rem 0 .75rem;font-size:clamp(33px,4vw,52px);letter-spacing:-.07em;line-height:1.13}p{line-height:1.65;margin:.6rem 0 1rem}.muted{color:#4e665c;font-size:14px}.card{margin-top:22px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:18px}label{display:block;font-weight:650;margin-bottom:6px}input{width:100%;border:1px solid #8da59a;border-radius:10px;padding:10px 12px;font:600 22px ui-monospace,monospace;letter-spacing:.2em;color:var(--ink);background:#fcfdfb}button{cursor:pointer;font:inherit;font-weight:650;padding:10px 12px;border:1px solid var(--green);border-radius:10px;color:white;background:var(--green);min-height:44px}button.secondary{background:white;color:var(--green)}button:disabled{opacity:.55;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1 1 auto}.mapcard{background:white;border:1px solid var(--line);border-radius:22px;overflow:hidden}.maphead,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px}.maphead strong{font-size:17px}#map{height:clamp(320px,59vh,620px);background:#e0ebdc;position:relative;isolation:isolate}#mapFallback{position:absolute;inset:0;display:grid;place-content:center;padding:20px;text-align:center}.legend{justify-content:flex-start;font-size:14px}.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}.me{background:#235ec1}.peer{background:#b14b20}.pin{border:3px solid white;border-radius:50%;box-shadow:0 2px 8px #20382c80}.stale{background:#60706a}.warning{padding:12px;background:#fff4cb;border-radius:10px;margin-top:12px}.warning p{margin:0 0 8px}#clock{font:700 32px ui-monospace,monospace;margin:12px 0}footer{padding-bottom:24px;color:#4e665c;font-size:13px}@media(max-width:720px){main{grid-template-columns:1fr}#map{height:45vh;min-height:290px}.brand span{display:inline-block}.card{margin-top:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">我在這裡 <span>I'm Here</span></div><span class="tag">手機定位測試版</span></header>
+<main>
+<section>
+<h1>我在這裡，<br>你呢？</h1>
+<p>和朋友輸入同一組六位數，雙方同意後，就能在地圖上看見彼此。</p>
+<section class="card" id="lobby">
+<form id="roomForm">
+<label for="code">六位數房間碼</label>
+<input id="code" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="048215" required autocomplete="off">
+<div class="actions"><button value="host">建立房間</button><button value="guest" class="secondary">申請加入</button></div>
+</form>
+<p class="muted">此預覽使用花蓮示範座標。兩個分頁可試配對，也可用單人示範看完整流程。</p>
+<div class="actions">
+<button type="button" id="testLocation">測試手機定位</button>
+<button type="button" id="demo" class="secondary">單人示範</button>
+</div>
+<p class="muted">手機定位測試只顯示自己的位置。地圖載入時會向 OpenStreetMap 請求所在區域的圖磚。</p>
+</section>
+<section class="card" id="room" hidden>
+<strong>房間 <span id="roomCode"></span></strong>
+<div id="clock" aria-label="房間剩餘時間" hidden></div>
+<div class="actions">
+<button id="approve" hidden>確認加入</button>
+<button id="share" hidden>開始分享位置</button>
+<button id="exit" class="secondary">離開房間</button>
+</div>
+<div class="warning" id="warning" hidden><p>房間即將到期，要延長嗎？</p><button id="extend">延長 30 分鐘</button></div>
+<div id="demoControls" class="actions" hidden><button id="fast" class="secondary">模擬剩 5 分鐘</button><button id="freeze" class="secondary">模擬位置過期</button></div>
+</section>
+<p id="status" class="muted" role="status"></p>
+</section>
+<section class="mapcard" aria-label="兩人位置地圖">
+<div class="maphead"><strong>會合地圖</strong><button class="secondary" id="fit" disabled>同時看見兩人</button></div>
+<div id="map"><div id="mapFallback">地圖載入中</div></div>
+<div class="legend"><span><i class="swatch me"></i>我</span><span><i class="swatch peer"></i>對方</span><span id="distance" class="muted"></span><span id="freshness" class="muted"></span><span id="myFix" class="muted"></span></div>
+</section>
+</main>
+<footer>P151 · Web V0.1.1 · 慈濟大學 經營管理學系 好玩實驗室</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map(element => [element.id, element]));
+const origin = [23.995, 121.586];
+const other = [23.990, 121.594];
+const halfHour = 30 * 60_000;
+const staleAfter = 30_000;
+let map, session, channel, myLayer, peerLayer, peerPosition;
+let lastSent = 0;
+let localPosition = null;
+let watchId = null;
+let locationRun = 0;
+let layerAccuracy;
+let drawnMineStale;
+function stopLocation() {
+  locationRun++;
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+  localPosition = null;
+}
+function testLocation() {
+  if (!window.isSecureContext || !navigator.geolocation) {
+    status("此頁目前無法取得定位。請在手機瀏覽器直接開啟 HTTPS 網頁。");
+    return;
+  }
+  start("local", "手機定位");
+  const run = ++locationRun;
+  status("正在取得手機位置。請允許此頁使用定位。");
+  watchId = navigator.geolocation.watchPosition(position => {
+    if (run !== locationRun || session?.role !== "local") return;
+    const {latitude, longitude, accuracy} = position.coords;
+    const firstFix = !localPosition;
+    localPosition = {coords:[latitude,longitude], accuracy, seen:position.timestamp};
+    if (firstFix && map) map.setView(localPosition.coords, 16);
+    status("已取得手機位置。");
+    render();
+  }, error => {
+    if (run !== locationRun) return;
+    if (error.code === 1) {
+      end("定位權限未開啟。請在手機瀏覽器的網站設定允許位置，再試一次。");
+      return;
+    }
+    status(error.code === 3 ? "定位逾時，仍在等待更新。" : "暫時無法取得位置，請移到開闊處。");
+  }, {enableHighAccuracy:false, maximumAge:5000, timeout:15000});
+}
+const identity = crypto.randomUUID?.() || String(Math.random());
+if (window.L) {
+  elements.mapFallback.hidden = true;
+  map = L.map("map").setView([23.993, 121.59], 14);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19
+  }).addTo(map);
+} else {
+  elements.mapFallback.textContent = "地圖元件未載入。仍可操作房間示範。";
+}
+const status = message => { elements.status.textContent = message; };
+function send(type, data = {}) {
+  channel?.postMessage({type, from: identity, ...data});
+}
+function start(role, code, demo = false) {
+  if (role !== "local" && !demo && typeof BroadcastChannel === "undefined") {
+    status("此瀏覽器無法進行雙分頁示範，請使用單人示範。");
+    return;
+  }
+  session = {role, code, demo, sharing:false, deadline:0, peer:null, pending:null, created:Date.now()};
+  if (!demo && role !== "local") {
+    channel = new BroadcastChannel("p151-preview-" + code);
+    channel.onmessage = event => receive(event.data);
+  }
+  elements.lobby.hidden = true;
+  elements.room.hidden = false;
+  elements.roomCode.textContent = code;
+  elements.roomCode.previousSibling.textContent = role === "local" ? "" : "房間 ";
+  elements.exit.textContent = role === "local" ? "停止定位" : "離開房間";
+  elements.demoControls.hidden = !demo;
+  if (demo) {
+    pair("demo", Date.now() + halfHour);
+  } else if (role === "guest") {
+    send("request");
+    status("已送出加入申請，等待建立者確認。");
+  } else if (role === "host") {
+    send("host-check");
+    status("請朋友在另一個分頁輸入同一組房間碼。");
+  }
+  render();
+}
+function pair(peer, deadline) {
+  session.peer = peer;
+  session.deadline = deadline;
+  session.pending = null;
+  status("配對完成。按下「開始分享位置」即可顯示示範座標。");
+  render();
+}
+function receive(message) {
+  if (!session || Date.now() >= (session.deadline || Infinity)) return;
+  const {type, from} = message;
+  if (session.role === "host" && type === "host-check") send("host-exists", {to:from});
+  if (session.role === "host" && type === "host-exists" && message.to === identity) {
+    end("這組房間碼已有人使用，請換一組。");
+    return;
+  }
+  if (session.role === "host" && !session.peer && type === "request" && !session.pending) {
+    session.pending = from;
+    status("有一位朋友申請加入。");
+  }
+  if (session.role === "host" && type === "request" && session.peer && session.peer !== from) {
+    send("full", {to:from});
+  }
+  if (session.role === "host" && type === "cancel" && session.pending === from) {
+    session.pending = null;
+    status("對方已取消申請。");
+  }
+  if (session.role === "guest" && !session.peer && message.to === identity) {
+    if (type === "accept") pair(from, message.deadline);
+    if (type === "full") { end("這個房間已滿。"); return; }
+  }
+  if (from === session.peer) {
+    if (type === "point") peerPosition = {coords:message.coords, seen:Date.now()};
+    if (type === "stop") { peerPosition = null; status("對方已停止分享。"); }
+    if (type === "extend") session.deadline = Math.max(session.deadline, message.deadline);
+    if (type === "leave") { end("對方已離開房間。"); return; }
+  }
+  render();
+}
+function myCoords() { return session.role === "host" ? origin : other; }
+function layer(previous, coords, style) {
+  previous?.remove();
+  if (!map || !coords) return null;
+  const group = L.layerGroup([
+    L.circle(coords, {radius:style.accuracy ?? 30, color:style.color, opacity:.5, fillOpacity:.13, weight:1}),
+    L.marker(coords, {icon:L.divIcon({className:"pin " + style.className, iconSize:[19,19]}), title:style.title})
+  ]).addTo(map);
+  return group;
+}
+function distance(a, b) {
+  const rad = Math.PI / 180;
+  const d = Math.sin((b[0] - a[0])*rad/2)**2 +
+    Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((b[1] - a[1])*rad/2)**2;
+  return Math.round(12_742_000 * Math.asin(Math.sqrt(d)));
+}
+let drawnMine, drawnPeer, drawnStale;
+function render() {
+  const now = Date.now();
+  const deadline = session?.deadline || 0;
+  const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
+  const mine = localPosition?.coords || (session?.sharing ? myCoords() : null);
+  const mineAccuracy = localPosition?.accuracy;
+  const mineAge = localPosition ? Math.max(0, Math.floor((now - localPosition.seen) / 1000)) : 0;
+  const mineStale = mineAge >= staleAfter / 1000;
+  elements.myFix.textContent = localPosition
+    ? "定位誤差約 " + Math.round(mineAccuracy) + " 公尺 · " + mineAge + " 秒前更新" + (mineStale ? " · 位置已過期" : "")
+    : "";
+  const theirs = peerPosition?.coords || null;
+  const age = peerPosition ? Math.max(0, Math.floor((now - peerPosition.seen) / 1000)) : 0;
+  const stale = peerPosition && age >= staleAfter/1000;
+  elements.clock.hidden = !deadline;
+  elements.clock.textContent = [Math.floor(remaining/60), remaining%60].map(v => String(v).padStart(2,"0")).join(":");
+  elements.warning.hidden = !deadline || remaining > 300;
+  elements.share.hidden = !deadline;
+  elements.share.textContent = session?.sharing ? "停止分享" : "開始分享位置";
+  elements.approve.hidden = !session?.pending;
+  elements.fast.disabled = !deadline || remaining <= 300;
+  elements.freeze.disabled = !session?.sharing;
+  elements.freeze.textContent = session?.frozen ? "恢復位置更新" : "模擬位置過期";
+  elements.fit.disabled = !(map && mine && theirs);
+  elements.distance.textContent = mine && theirs ? (stale ? "最後位置相距 " : "相距 ") + distance(mine,theirs) + " 公尺" : "";
+  elements.freshness.textContent = peerPosition ? (stale ? "位置已過期 · " : "") + "對方 " + age + " 秒前更新" : "";
+  if (mine !== drawnMine || mineAccuracy !== layerAccuracy || mineStale !== drawnMineStale) {
+    myLayer = layer(myLayer, mine, {
+      className:mineStale ? "stale" : "me", color:mineStale ? "#60706a" : "#235ec1",
+      title:"我", accuracy:mineAccuracy
+    });
+    drawnMine = mine;
+    layerAccuracy = mineAccuracy;
+    drawnMineStale = mineStale;
+  }
+  if (theirs !== drawnPeer || stale !== drawnStale) {
+    peerLayer = layer(peerLayer, theirs, {className:stale?"stale":"peer",color:stale?"#60706a":"#b14b20",title:"對方"});
+    drawnPeer = theirs;
+    drawnStale = stale;
+  }
+}
+function end(message) {
+  stopLocation();
+  channel?.close();
+  channel = null;
+  session = null;
+  peerPosition = null;
+  lastSent = 0;
+  elements.room.hidden = true;
+  elements.lobby.hidden = false;
+  status(message);
+  render();
+}
+elements.roomForm.addEventListener("submit", event => {
+  event.preventDefault();
+  start(event.submitter?.value || "host", elements.code.value);
+});
+elements.testLocation.onclick = testLocation;
+elements.demo.onclick = () => start("host","048215",true);
+elements.approve.onclick = () => {
+  const peer = session.pending;
+  if (!peer) return;
+  const deadline = Date.now() + halfHour;
+  pair(peer, deadline);
+  send("accept", {to:peer, deadline});
+};
+elements.share.onclick = () => {
+  if (!session?.deadline || Date.now() >= session.deadline) return;
+  session.sharing = !session.sharing;
+  if (session.sharing) {
+    lastSent = 0;
+    tick();
+    status("正在分享示範位置。");
+  } else {
+    send("stop");
+    if (session.demo) peerPosition = null;
+    status("已停止分享自己的位置。");
+  }
+  render();
+};
+elements.exit.onclick = () => {
+  if (session?.role === "local") { end("已停止手機定位。"); return; }
+  send(session.peer ? "leave" : "cancel");
+  end("已離開房間。");
+};
+elements.extend.onclick = () => {
+  const now = Date.now();
+  if (!session?.deadline || session.deadline <= now || session.deadline - now > 300_000) return;
+  session.deadline += halfHour;
+  send("extend", {deadline:session.deadline});
+  status("房間已延長 30 分鐘。");
+  render();
+};
+elements.fast.onclick = () => { session.deadline = Date.now() + 300_000; render(); };
+elements.freeze.onclick = () => {
+  session.frozen = !session.frozen;
+  if (session.frozen && peerPosition) peerPosition.seen = Date.now() - staleAfter;
+  else lastSent = 0;
+  tick();
+};
+elements.fit.onclick = () => {
+  if (map && session?.sharing && peerPosition) map.fitBounds([myCoords(),peerPosition.coords],{padding:[45,45],maxZoom:17});
+};
+function tick() {
+  if (!session) return;
+  const now = Date.now();
+  if (session.role !== "local" && now >= (session.deadline || session.created + halfHour)) {
+    end("房間已到期，位置分享已結束。");
+    return;
+  }
+  if (session.sharing && now - lastSent >= 4000) {
+    lastSent = now;
+    send("point", {coords:myCoords()});
+    if (session.demo && !session.frozen) peerPosition = {coords:other,seen:now};
+  }
+  render();
+}
+window.addEventListener("pagehide", () => {
+  if (!session) return;
+  send(session.peer ? "leave" : "cancel");
+  end("");
+});
+setInterval(tick, 250);
+</script>
+</body>
+</html>
