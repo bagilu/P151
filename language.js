@@ -5,9 +5,9 @@ const roomTranslations = {
     "en": "Language",
     "ja": "言語"
   },
-  "返回首頁": {
-    "en": "Back to home",
-    "ja": "トップへ戻る"
+  "首頁": {
+    "en": "Home",
+    "ja": "ホーム"
   },
   "我在這裡": {
     "en": "I'm Here",
@@ -72,14 +72,6 @@ const roomTranslations = {
   "兩人位置地圖": {
     "en": "Map of both locations",
     "ja": "2人の位置を表示する地図"
-  },
-  "會合地圖": {
-    "en": "Meetup map",
-    "ja": "待ち合わせ地図"
-  },
-  "同時看見兩人": {
-    "en": "Show both locations",
-    "ja": "2人の位置を表示"
   },
   "地圖載入中": {
     "en": "Loading map",
