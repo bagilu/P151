@@ -21,29 +21,29 @@ const roomTranslations = {
     "en": "Enter the same six-digit code. Once both of you start sharing, you can see each other on the map.",
     "ja": "同じ6桁のコードを入力し、双方が共有を開始すると、お互いの位置が地図に表示されます。"
   },
-  "六位數房間碼": {
-    "en": "Six-digit room code",
-    "ja": "6桁のルームコード"
+  "六位數群組碼": {
+    "en": "Six-digit group code",
+    "ja": "6桁のグループコード"
   },
-  "建立房間": {
-    "en": "Create room",
-    "ja": "ルームを作成"
+  "建立群組": {
+    "en": "Create group",
+    "ja": "グループを作成"
   },
   "申請加入": {
     "en": "Request to join",
     "ja": "参加を申請"
   },
-  "房主核准後，兩人各自按「開始分享位置」。請先用其他方式向朋友確認房間碼。": {
-    "en": "After the host approves, each person selects Start sharing location. Confirm the room code with your friend separately.",
-    "ja": "作成者の承認後、各自で「位置情報の共有を開始」を選んでください。ルームコードは事前に相手と確認してください。"
+  "群組建立者核准後，兩人各自按「開始分享位置」。請先用其他方式向朋友確認群組碼。": {
+    "en": "After the host approves, each person selects Start sharing location. Confirm the group code with your friend separately.",
+    "ja": "作成者の承認後、各自で「位置情報の共有を開始」を選んでください。グループコードは事前に相手と確認してください。"
   },
-  "房間": {
-    "en": "Room",
-    "ja": "ルーム"
+  "群組": {
+    "en": "Group",
+    "ja": "グループ"
   },
-  "房間剩餘時間": {
-    "en": "Time remaining in room",
-    "ja": "ルームの残り時間"
+  "群組剩餘時間": {
+    "en": "Time remaining in group",
+    "ja": "グループの残り時間"
   },
   "確認加入": {
     "en": "Approve request",
@@ -57,13 +57,13 @@ const roomTranslations = {
     "en": "Share test location",
     "ja": "テスト位置を共有"
   },
-  "離開房間": {
-    "en": "Leave room",
+  "離開群組": {
+    "en": "Leave group",
     "ja": "退出"
   },
-  "房間即將到期，要延長嗎？": {
-    "en": "This room is about to expire. Extend it?",
-    "ja": "まもなくルームが終了します。延長しますか？"
+  "群組即將到期，要延長嗎？": {
+    "en": "This group is about to expire. Extend it?",
+    "ja": "まもなくグループが終了します。延長しますか？"
   },
   "延長 30 分鐘": {
     "en": "Extend by 30 minutes",
@@ -197,13 +197,13 @@ const roomTranslations = {
     "en": "Other person (test location)",
     "ja": "相手（テスト位置）"
   },
-  "已離開房間。": {
-    "en": "You left the room.",
-    "ja": "ルームから退出しました。"
+  "已離開群組。": {
+    "en": "You left the group.",
+    "ja": "グループから退出しました。"
   },
-  "房間已到期。": {
-    "en": "The room has expired.",
-    "ja": "ルームが終了しました。"
+  "群組已到期。": {
+    "en": "The group has expired.",
+    "ja": "グループが終了しました。"
   },
   "請先點選地圖上的測試位置，再進行配對。": {
     "en": "Choose a test location on the map before pairing.",
@@ -225,21 +225,21 @@ const roomTranslations = {
     "en": "Your session expired or your permission was revoked. Sign in again.",
     "ja": "ログインの有効期限が切れたか、権限が解除されました。再度ログインしてください。"
   },
-  "房間碼已使用或房間已有申請者。": {
+  "群組碼已使用或群組已有申請者。": {
     "en": "The code is in use or someone already requested to join.",
     "ja": "このコードは使用中か、すでに参加申請があります。"
   },
-  "房間不存在、已到期或對方已離開。": {
-    "en": "The room is unavailable, has expired, or the other person left.",
-    "ja": "ルームが見つからないか、利用時間が終了したか、相手が退出しました。"
+  "群組不存在、已到期或對方已離開。": {
+    "en": "The group is unavailable, has expired, or the other person left.",
+    "ja": "グループが見つからないか、利用時間が終了したか、相手が退出しました。"
   },
-  "房間服務拒絕了這次操作，位置分享已結束。": {
-    "en": "The room service rejected the request. Location sharing has ended.",
+  "群組服務拒絕了這次操作，位置分享已結束。": {
+    "en": "The group service rejected the request. Location sharing has ended.",
     "ja": "操作が拒否されたため、位置情報の共有を終了しました。"
   },
-  "房間服務回應異常。": {
-    "en": "The room service returned an unexpected response.",
-    "ja": "ルームサービスから予期しない応答がありました。"
+  "群組服務回應異常。": {
+    "en": "The group service returned an unexpected response.",
+    "ja": "グループサービスから予期しない応答がありました。"
   },
   "測試位置已送出，對方會看到「測試位置」標示。": {
     "en": "Test location sent. The other person will see it labeled as a test location.",
@@ -253,17 +253,17 @@ const roomTranslations = {
     "en": "Someone requested to join. Approve after confirming it's your friend.",
     "ja": "参加申請が届きました。相手を確認してから承認してください。"
   },
-  "請朋友輸入相同房間碼並申請加入。": {
-    "en": "Ask your friend to enter the same room code and request to join.",
-    "ja": "相手に同じルームコードを入力し、参加を申請してもらってください。"
+  "請朋友輸入相同群組碼並申請加入。": {
+    "en": "Ask your friend to enter the same group code and request to join.",
+    "ja": "相手に同じグループコードを入力し、参加を申請してもらってください。"
   },
-  "已申請加入，等待房主確認。": {
+  "已申請加入，等待群組建立者確認。": {
     "en": "Request sent. Waiting for the host to approve.",
     "ja": "参加を申請しました。作成者の承認を待っています。"
   },
-  "房間到期時間已同步。": {
-    "en": "The room's expiry time has been updated.",
-    "ja": "ルームの終了時刻を更新しました。"
+  "群組到期時間已同步。": {
+    "en": "The group's expiry time has been updated.",
+    "ja": "グループの終了時刻を更新しました。"
   },
   "已停止分享位置。": {
     "en": "Location sharing stopped.",
@@ -281,9 +281,9 @@ const roomTranslations = {
     "en": "Connection interrupted. Retrying.",
     "ja": "接続が一時的に切れました。再接続しています。"
   },
-  "暫時無法連上房間服務。": {
-    "en": "The room service is temporarily unavailable.",
-    "ja": "ルームサービスに接続できませんでした。"
+  "暫時無法連上群組服務。": {
+    "en": "The group service is temporarily unavailable.",
+    "ja": "グループサービスに接続できませんでした。"
   },
   "請在支援定位的手機瀏覽器開啟此頁。": {
     "en": "Open this page in a mobile browser that supports location access.",
@@ -297,9 +297,9 @@ const roomTranslations = {
     "en": "Location diagnostics enabled.",
     "ja": "位置診断を有効にしました。"
   },
-  "請先離房或結束目前的定位測試，再登入選點。": {
-    "en": "Leave the room before signing in and choosing a test point.",
-    "ja": "ログインしてテスト位置を選ぶには、先にルームから退出してください。"
+  "請先離開群組或結束目前的定位測試，再登入選點。": {
+    "en": "Leave the group before signing in and choosing a test point.",
+    "ja": "ログインしてテスト位置を選ぶには、先にグループから退出してください。"
   },
   "正在驗證 P130 帳號。": {
     "en": "Verifying your P130 account.",
@@ -321,21 +321,21 @@ const roomTranslations = {
     "en": "Selected test point: {lat}, {lng}",
     "ja": "選択したテスト位置：{lat}、{lng}"
   },
-  "請先點選地圖上的測試位置，再建立房間或申請加入。": {
-    "en": "Choose a test location on the map before creating or joining a room.",
-    "ja": "ルームの作成や参加申請の前に、地図でテスト位置を選んでください。"
+  "請先點選地圖上的測試位置，再建立群組或申請加入。": {
+    "en": "Choose a test location on the map before creating or joining a group.",
+    "ja": "グループの作成や参加申請の前に、地図でテスト位置を選んでください。"
   },
-  "配對完成，可在房間按「分享測試位置」。": {
-    "en": "Paired. You can now select Share test location in the room.",
-    "ja": "ペアリングが完了しました。ルーム内で「テスト位置を共有」を選べます。"
+  "配對完成，可在群組按「分享測試位置」。": {
+    "en": "Paired. You can now select Share test location in the group.",
+    "ja": "ペアリングが完了しました。グループ内で「テスト位置を共有」を選べます。"
   },
   "已鎖定測試點，等待雙人配對。": {
     "en": "Test point locked. Waiting for pairing.",
     "ja": "テスト位置を確定しました。ペアリングを待っています。"
   },
-  "先點選地圖上的測試位置，再建立房間或申請加入。": {
-    "en": "Choose a test point on the map, then create or join a room.",
-    "ja": "地図でテスト位置を選んでから、ルームを作成するか参加を申請してください。"
+  "先點選地圖上的測試位置，再建立群組或申請加入。": {
+    "en": "Choose a test point on the map, then create or join a group.",
+    "ja": "地図でテスト位置を選んでから、グループを作成するか参加を申請してください。"
   },
   "已登出定位診斷。": {
     "en": "Signed out of location diagnostics.",
@@ -345,9 +345,9 @@ const roomTranslations = {
     "en": "Sending test location.",
     "ja": "テスト位置を送信しています。"
   },
-  "目前在房間內。離開後才能切換語言。": {
-    "en": "Leave the room before switching languages.",
-    "ja": "言語を変更する前にルームから退出してください。"
+  "目前在群組內。離開後才能切換語言。": {
+    "en": "Leave the group before switching languages.",
+    "ja": "言語を変更する前にグループから退出してください。"
   },
   "兩位朋友在車站廣場會合": {
     "en": "Two friends meeting in a station plaza",

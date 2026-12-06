@@ -63,10 +63,10 @@ async function syncOnlineRoom() {
     }
     if (state.error) {
       closeOnlineRoom({
-        unavailable: t("房間碼已使用或房間已有申請者。"),
-        ended: t("房間不存在、已到期或對方已離開。"),
-        invalid: t("房間服務拒絕了這次操作，位置分享已結束。")
-      }[state.error] || t("房間服務回應異常。"));
+        unavailable: t("群組碼已使用或群組已有申請者。"),
+        ended: t("群組不存在、已到期或對方已離開。"),
+        invalid: t("群組服務拒絕了這次操作，位置分享已結束。")
+      }[state.error] || t("群組服務回應異常。"));
       return;
     }
     room.opening = null;
@@ -90,13 +90,13 @@ async function syncOnlineRoom() {
     if (!state.peer) peerPosition = null;
     else if (previousPeer?.sourceTime !== state.peer.seen || previousPeer?.simulation !== state.peer.simulation) {
       peerPosition = {...state.peer, sourceTime:state.peer.seen, seen:now - (state.serverTime - state.peer.seen)};
-      if (!previousPeer && !localPosition && map) map.setView(peerPosition.coords, 16);
+      if (!previousPeer && !localPosition && !room.testActive && map) map.setView(peerPosition.coords, 16);
     }
     if (state.paired && !wasPaired) status(t("配對完成。你可以自行開始分享位置。"));
     else if (!state.paired) status(state.pending
       ? t("有人申請加入，確認是你的朋友後再核准。")
-      : session.role === "host" ? t("請朋友輸入相同房間碼並申請加入。") : t("已申請加入，等待房主確認。"));
-    else if (operation === "extend") status(t("房間到期時間已同步。"));
+      : session.role === "host" ? t("請朋友輸入相同群組碼並申請加入。") : t("已申請加入，等待群組建立者確認。"));
+    else if (operation === "extend") status(t("群組到期時間已同步。"));
     else if (operation === "stop") status(t("已停止分享位置。"));
     else if (room.offline) status(t("連線已恢復。"));
     room.offline = false;
@@ -104,7 +104,7 @@ async function syncOnlineRoom() {
     if (room === onlineRoom) {
       room.offline = true;
       status(room.needsStop ? t("已停止取得定位，正在重試通知對方。") : t("連線暫時中斷，正在重試。"));
-      if (room.opening && Date.now() - session.created > 30000) closeOnlineRoom(t("暫時無法連上房間服務。"));
+      if (room.opening && Date.now() - session.created > 30000) closeOnlineRoom(t("暫時無法連上群組服務。"));
     }
   } finally {
     room.busy = false;

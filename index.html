@@ -43,13 +43,13 @@ footer{border-top:1px solid #cbd5c9}
 </section>
 <div class="grid">
 <section><h2 id="problemTitle">到了附近，還是找不到彼此？</h2><p id="problem">在車站、市集或大型活動，相同的地名可能有不同的出口。用電話描述方位，往往還要來回確認。</p></section>
-<section><h2 id="featuresTitle">雙人位置分享</h2><p id="features">同一個房間最多兩人，地圖會顯示已分享的位置與直線距離。各自決定何時開始或停止分享，配對後預設 30 分鐘。</p></section>
-<section><h2 id="stepsTitle">如何使用</h2><ol><li id="step1">一人輸入六位數房間碼建立房間，另一人用同一組碼申請加入。</li><li id="step2">房主核准後，雙方各自按「開始分享位置」，並允許瀏覽器使用定位。</li><li id="step3">在地圖上查看彼此的位置。剩 5 分鐘時可延長，也可隨時停止分享或離房。</li></ol></section>
-<section><h2 id="techTitle">使用技術</h2><p id="tech">網站由 GitHub Pages 提供，定位由手機瀏覽器取得，房間及位置交換由 Supabase 處理，地圖使用 Leaflet 與 OpenStreetMap。</p></section>
+<section><h2 id="featuresTitle">雙人位置分享</h2><p id="features">同一個群組最多兩人，地圖會顯示已分享的位置與直線距離。各自決定何時開始或停止分享，配對後預設 30 分鐘。</p></section>
+<section><h2 id="stepsTitle">如何使用</h2><ol><li id="step1">一人輸入六位數群組碼建立群組，另一人用同一組碼申請加入。</li><li id="step2">群組建立者核准後，雙方各自按「開始分享位置」，並允許瀏覽器使用定位。</li><li id="step3">在地圖上查看彼此的位置。剩 5 分鐘時可延長，也可隨時停止分享或離開群組。</li></ol></section>
+<section><h2 id="techTitle">使用技術</h2><p id="tech">網站由 GitHub Pages 提供，定位由手機瀏覽器取得，群組及位置交換由 Supabase 處理，地圖使用 Leaflet 與 OpenStreetMap。</p></section>
 </div>
 </main>
-<footer><span id="institution">慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" id="lab">好玩實驗室</a> · Web Version V0.3.0</footer>
-<script src="language.js?v=0.3.0"></script>
+<footer><span id="institution">慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" id="lab">好玩實驗室</a> · Web Version V0.3.1</footer>
+<script src="language.js?v=0.3.1"></script>
 <script>
 "use strict";
 const copy = {
@@ -58,11 +58,11 @@ const copy = {
     intro:"Share your location briefly with the person you're meeting so you can find each other on the same map.",
     openMap:"Open the map", problemTitle:"Nearby but still looking for each other?",
     problem:"Stations, markets, and busy events can have several entrances. Giving directions over the phone often takes a few tries.",
-    featuresTitle:"Location sharing for two", features:"A room holds up to two people. The map shows shared locations and straight-line distance. Each person chooses when to start or stop sharing. Paired rooms last 30 minutes by default.",
-    stepsTitle:"How to use", step1:"Enter a six-digit code to create a room. Ask the other person to use the same code to request access.",
+    featuresTitle:"Location sharing for two", features:"A group holds up to two people. The map shows shared locations and straight-line distance. Each person chooses when to start or stop sharing. Paired groups last 30 minutes by default.",
+    stepsTitle:"How to use", step1:"Enter a six-digit code to create a group. Ask the other person to use the same code to request access.",
     step2:"After the host approves the request, each person selects Start sharing location and allows location access in their browser.",
-    step3:"See each other on the map. You can extend the room with five minutes remaining, stop sharing at any time, or leave.",
-    techTitle:"Technology", tech:"GitHub Pages hosts the site. Your phone's browser provides location, Supabase handles rooms and location exchange, and Leaflet and OpenStreetMap provide the map.",
+    step3:"See each other on the map. You can extend the group with five minutes remaining, stop sharing at any time, or leave.",
+    techTitle:"Technology", tech:"GitHub Pages hosts the site. Your phone's browser provides location, Supabase handles groups and location exchange, and Leaflet and OpenStreetMap provide the map.",
     institution:"Tzu Chi University · Department of Business Management", lab:"SBI Lab"
   },
   ja: {
@@ -70,11 +70,11 @@ const copy = {
     intro:"待ち合わせ相手と一時的に位置情報を共有して、同じ地図でお互いの居場所を確認できます。",
     openMap:"地図を開く", problemTitle:"近くにいるのに、会えない？",
     problem:"駅や市場、イベント会場には、入口や出口がいくつもあります。電話で場所を伝えるだけでは、なかなか会えないことがあります。",
-    featuresTitle:"2人で位置情報を共有", features:"1つのルームに入れるのは2人までです。共有した位置と直線距離が地図に表示されます。共有の開始や停止は各自で選べます。ルームの利用時間は、ペアリング完了から原則30分です。",
-    stepsTitle:"使い方", step1:"1人が6桁のコードを入力してルームを作成します。もう1人は同じコードを使って参加を申請します。",
+    featuresTitle:"2人で位置情報を共有", features:"1つのグループに入れるのは2人までです。共有した位置と直線距離が地図に表示されます。共有の開始や停止は各自で選べます。グループの利用時間は、ペアリング完了から原則30分です。",
+    stepsTitle:"使い方", step1:"1人が6桁のコードを入力してグループを作成します。もう1人は同じコードを使って参加を申請します。",
     step2:"作成者が申請を承認したら、各自で「位置情報の共有を開始」を選び、ブラウザーの位置情報へのアクセスを許可します。",
     step3:"地図でお互いの位置を確認します。残り5分になると延長できます。共有の停止や退出はいつでも可能です。",
-    techTitle:"利用技術", tech:"サイトはGitHub Pagesで公開し、位置情報はスマートフォンのブラウザーから取得します。ルームと位置情報の交換にはSupabase、地図にはLeafletとOpenStreetMapを使用します。",
+    techTitle:"利用技術", tech:"サイトはGitHub Pagesで公開し、位置情報はスマートフォンのブラウザーから取得します。グループと位置情報の交換にはSupabase、地図にはLeafletとOpenStreetMapを使用します。",
     institution:"慈済大学 · 経営管理学科", lab:"SBI Lab"
   }
 };
