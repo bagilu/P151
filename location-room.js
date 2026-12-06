@@ -19,6 +19,10 @@ async function roomRequest(room, operation, fix = null, keepalive = false) {
 
 async function openOnlineRoom(role, code) {
   if (session) return;
+  if (diagnosticsToken && !selectedTestPoint) {
+    status("請先點選地圖上的測試位置，再進行配對。");
+    return;
+  }
   if (!locationServiceUrl || !locationServiceAnonKey) {
     status("雙手機分享服務尚未設定。你仍可使用單機定位和單人示範。");
     return;
@@ -70,7 +74,8 @@ async function syncOnlineRoom() {
     if (operation === "diagnostics" && room.testFix === testFix) {
       room.testFix = null;
       room.testActive = [testFix.lat,testFix.lng];
-      resetDiagnosticsSelection();
+      previewPin?.remove();
+      previewPin = null;
       elements.diagnosticsStatus.textContent = "測試位置已送出，對方會看到「測試位置」標示。";
     }
     if (operation === action) room.action = null;

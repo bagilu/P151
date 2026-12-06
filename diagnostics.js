@@ -22,6 +22,10 @@ async function diagnosticsRequest(token, room = null, fix = null) {
 
 elements.diagnosticsLogin.addEventListener("submit", async event => {
   event.preventDefault();
+  if (session) {
+    elements.diagnosticsStatus.textContent = "請先離房或結束目前的定位測試，再登入選點。";
+    return;
+  }
   const password = elements.diagnosticsPassword.value;
   elements.diagnosticsPassword.value = "";
   elements.diagnosticsLoginButton.disabled = true;
@@ -41,6 +45,10 @@ elements.diagnosticsLogin.addEventListener("submit", async event => {
     const permission = await diagnosticsRequest(data.access_token);
     if (!permission.allowed) {
       elements.diagnosticsStatus.textContent = "此帳號沒有定位診斷權限。";
+      return;
+    }
+    if (session) {
+      elements.diagnosticsStatus.textContent = "請先離房或結束目前的定位測試，再登入選點。";
       return;
     }
     diagnosticsToken = data.access_token;
@@ -65,10 +73,20 @@ function renderDiagnostics() {
   const enabled = Boolean(diagnosticsToken);
   elements.diagnosticsLogin.hidden = enabled;
   elements.diagnosticsTools.hidden = !enabled;
+  const roomNeedsPoint = enabled && !selectedTestPoint;
+  elements.diagnosticsRoomHint.hidden = !enabled;
+  elements.diagnosticsRoomHint.textContent = selectedTestPoint
+    ? "已選測試點 " + selectedTestPoint.lat + "，" + selectedTestPoint.lng
+    : "請先點選地圖上的測試位置，再建立房間或申請加入。";
+  elements.hostRoom.disabled = roomNeedsPoint;
+  elements.joinRoom.disabled = roomNeedsPoint;
   elements.diagnosticsHint.textContent = paired
-    ? "點選地圖預覽測試點，再按「分享測試位置」。"
-    : "完成雙人配對後，可在地圖上選擇測試點。";
-  elements.diagnosticsShare.disabled = !paired || !selectedTestPoint || onlineRoom.needsStop
+    ? "配對完成，可在房間按「分享測試位置」。"
+    : onlineRoom ? "已鎖定測試點，等待雙人配對。"
+    : "先點選地圖上的測試位置，再建立房間或申請加入。";
+  const canShare = Boolean(enabled && paired && selectedTestPoint && !onlineRoom.testActive);
+  elements.diagnosticsShare.hidden = !canShare;
+  elements.diagnosticsShare.disabled = !canShare || onlineRoom.needsStop
     || Boolean(onlineRoom.testFix) || !session.deadline || Date.now() >= session.deadline;
 }
 
@@ -85,7 +103,7 @@ function disableDiagnostics(message) {
 
 elements.diagnosticsLogout.onclick = () => disableDiagnostics("已登出定位診斷。");
 map?.on("click", event => {
-  if (!diagnosticsToken || !onlineRoom?.paired || !elements.diagnostics.open) return;
+  if (!diagnosticsToken || session) return;
   const {lat, lng} = event.latlng.wrap();
   if (lat < -90 || lat > 90) return;
   selectedTestPoint = {lat:Number(lat.toFixed(6)), lng:Number(lng.toFixed(6))};
