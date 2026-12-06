@@ -22,21 +22,21 @@ async function diagnosticsRequest(token, room = null, fix = null) {
 
 function setPasswordVisibility(visible) {
   elements.diagnosticsPassword.type = visible ? "text" : "password";
-  elements.togglePassword.textContent = visible ? "隱藏密碼" : "顯示密碼";
+  elements.togglePassword.textContent = visible ? t("隱藏密碼") : t("顯示密碼");
 }
 elements.togglePassword.onclick = () => setPasswordVisibility(elements.diagnosticsPassword.type === "password");
 
 elements.diagnosticsLogin.addEventListener("submit", async event => {
   event.preventDefault();
   if (session) {
-    elements.diagnosticsStatus.textContent = "請先離房或結束目前的定位測試，再登入選點。";
+    elements.diagnosticsStatus.textContent = t("請先離房或結束目前的定位測試，再登入選點。");
     return;
   }
   const password = elements.diagnosticsPassword.value;
   elements.diagnosticsPassword.value = "";
   setPasswordVisibility(false);
   elements.diagnosticsLoginButton.disabled = true;
-  elements.diagnosticsStatus.textContent = "正在驗證 P130 帳號。";
+  elements.diagnosticsStatus.textContent = t("正在驗證 P130 帳號。");
   try {
     const response = await fetch(locationServiceUrl + "/auth/v1/token?grant_type=password", {
       method: "POST",
@@ -46,22 +46,22 @@ elements.diagnosticsLogin.addEventListener("submit", async event => {
     });
     const data = await response.json();
     if (!response.ok || !data.access_token) {
-      elements.diagnosticsStatus.textContent = "登入失敗，請檢查 P130 帳號與密碼。";
+      elements.diagnosticsStatus.textContent = t("登入失敗，請檢查 P130 帳號與密碼。");
       return;
     }
     const permission = await diagnosticsRequest(data.access_token);
     if (!permission.allowed) {
-      elements.diagnosticsStatus.textContent = "此帳號沒有定位診斷權限。";
+      elements.diagnosticsStatus.textContent = t("此帳號沒有定位診斷權限。");
       return;
     }
     if (session) {
-      elements.diagnosticsStatus.textContent = "請先離房或結束目前的定位測試，再登入選點。";
+      elements.diagnosticsStatus.textContent = t("請先離房或結束目前的定位測試，再登入選點。");
       return;
     }
     diagnosticsToken = data.access_token;
-    elements.diagnosticsStatus.textContent = "定位診斷已啟用。";
+    elements.diagnosticsStatus.textContent = t("定位診斷已啟用。");
   } catch {
-    elements.diagnosticsStatus.textContent = "暫時無法連線，請稍後再試。";
+    elements.diagnosticsStatus.textContent = t("暫時無法連線，請稍後再試。");
   } finally {
     elements.diagnosticsLoginButton.disabled = false;
     renderDiagnostics();
@@ -83,14 +83,14 @@ function renderDiagnostics() {
   const roomNeedsPoint = enabled && !selectedTestPoint;
   elements.diagnosticsRoomHint.hidden = !enabled;
   elements.diagnosticsRoomHint.textContent = selectedTestPoint
-    ? "已選測試點 " + selectedTestPoint.lat + "，" + selectedTestPoint.lng
-    : "請先點選地圖上的測試位置，再建立房間或申請加入。";
+    ? t("已選測試點 {lat}，{lng}", selectedTestPoint)
+    : t("請先點選地圖上的測試位置，再建立房間或申請加入。");
   elements.hostRoom.disabled = roomNeedsPoint;
   elements.joinRoom.disabled = roomNeedsPoint;
   elements.diagnosticsHint.textContent = paired
-    ? "配對完成，可在房間按「分享測試位置」。"
-    : onlineRoom ? "已鎖定測試點，等待雙人配對。"
-    : "先點選地圖上的測試位置，再建立房間或申請加入。";
+    ? t("配對完成，可在房間按「分享測試位置」。")
+    : onlineRoom ? t("已鎖定測試點，等待雙人配對。")
+    : t("先點選地圖上的測試位置，再建立房間或申請加入。");
   const canShare = Boolean(enabled && paired && selectedTestPoint && !onlineRoom.testActive);
   elements.diagnosticsShare.hidden = !canShare;
   elements.diagnosticsShare.disabled = !canShare || onlineRoom.needsStop
@@ -108,7 +108,7 @@ function disableDiagnostics(message) {
   renderDiagnostics();
 }
 
-elements.diagnosticsLogout.onclick = () => disableDiagnostics("已登出定位診斷。");
+elements.diagnosticsLogout.onclick = () => disableDiagnostics(t("已登出定位診斷。"));
 map?.on("click", event => {
   if (!diagnosticsToken || session) return;
   const {lat, lng} = event.latlng.wrap();
@@ -129,7 +129,7 @@ elements.diagnosticsShare.onclick = () => {
   onlineRoom.lastFix = null;
   onlineRoom.testFix = selectedTestPoint;
   onlineRoom.nextPoll = 0;
-  elements.diagnosticsStatus.textContent = "正在分享測試位置。";
+  elements.diagnosticsStatus.textContent = t("正在分享測試位置。");
   void syncOnlineRoom();
   render();
 };
