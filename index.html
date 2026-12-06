@@ -12,7 +12,7 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 </style>
 </head>
 <body>
-<header><div class="brand">我在這裡 <span>I'm Here</span></div><span class="tag">雙手機分享測試版</span></header>
+<header><div class="brand">我在這裡 <span>I'm Here</span></div></header>
 <main>
 <section>
 <h1>我在這裡，<br>你呢？</h1>
@@ -25,11 +25,6 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 <div class="actions"><button id="hostRoom" value="host">建立房間</button><button id="joinRoom" value="guest" class="secondary">申請加入</button></div>
 </form>
 <p class="muted">房主核准後，兩人各自按「開始分享位置」。請先用其他方式向朋友確認房間碼。</p>
-<div class="actions">
-<button type="button" id="testLocation">測試手機定位</button>
-<button type="button" id="demo" class="secondary">單人示範</button>
-</div>
-<p class="muted">手機定位測試只顯示自己的位置。地圖載入時會向 OpenStreetMap 請求所在區域的圖磚。</p>
 </section>
 <section class="card" id="room" hidden>
 <strong>房間 <span id="roomCode"></span></strong>
@@ -41,7 +36,6 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 <button id="exit" class="secondary">離開房間</button>
 </div>
 <div class="warning" id="warning" hidden><p>房間即將到期，要延長嗎？</p><button id="extend">延長 30 分鐘</button></div>
-<div id="demoControls" class="actions" hidden><button id="fast" class="secondary">模擬剩 5 分鐘</button><button id="freeze" class="secondary">模擬位置過期</button></div>
 </section>
 <p id="status" class="muted" role="status"></p>
 </section>
@@ -51,7 +45,8 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 <div class="legend"><span><i class="swatch me"></i>我</span><span><i class="swatch peer"></i>對方</span><span id="distance" class="muted"></span><span id="freshness" class="muted"></span><span id="myFix" class="muted"></span></div>
 </section>
 </main>
-<footer>P151 · Web V0.2.2 · 慈濟大學 經營管理學系 好玩實驗室
+<footer>P151 · 慈濟大學｜經營管理學系｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web Version V0.2.3
+<details><summary>位置與地圖資料</summary><p>開始分享後，位置只提供給完成配對的對方。使用地圖時，瀏覽器會向 OpenStreetMap 載入圖磚。</p></details>
 <details id="diagnostics">
 <summary>定位診斷(管理權限)</summary>
 <form id="diagnosticsLogin">
@@ -59,6 +54,7 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 <input id="diagnosticsEmail" type="email" autocomplete="username" required>
 <label for="diagnosticsPassword">P130 密碼</label>
 <input id="diagnosticsPassword" type="password" autocomplete="current-password" required>
+<button id="togglePassword" class="secondary" type="button" aria-controls="diagnosticsPassword">顯示密碼</button>
 <button id="diagnosticsLoginButton" type="submit">登入</button>
 </form>
 <div id="diagnosticsTools" hidden>
@@ -70,16 +66,12 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 </details>
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="location-room.js?v=0.2.2"></script>
+<script src="location-room.js?v=0.2.3"></script>
 <script>
 "use strict";
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map(element => [element.id, element]));
-const origin = [23.995, 121.586];
-const other = [23.990, 121.594];
-const halfHour = 30 * 60_000;
 const staleAfter = 30_000;
-let map, session, channel, myLayer, peerLayer, peerPosition;
-let lastSent = 0;
+let map, session, myLayer, peerLayer, peerPosition;
 let localPosition = null;
 let watchId = null;
 let locationRun = 0;
@@ -91,19 +83,11 @@ function stopLocation() {
   watchId = null;
   localPosition = null;
 }
-function testLocation() {
-  if (!window.isSecureContext || !navigator.geolocation) {
-    status("此頁目前無法取得定位。請在手機瀏覽器直接開啟 HTTPS 網頁。");
-    return;
-  }
-  start("local", "手機定位");
-  watchLocation();
-}
 function watchLocation() {
   const run = ++locationRun;
   status("正在取得手機位置。請允許此頁使用定位。");
   watchId = navigator.geolocation.watchPosition(position => {
-    if (run !== locationRun || (session?.role !== "local" && !session?.sharing)) return;
+    if (run !== locationRun || !session?.sharing) return;
     const {latitude, longitude, accuracy} = position.coords;
     const firstFix = !localPosition;
     localPosition = {coords:[latitude,longitude], accuracy, seen:position.timestamp};
@@ -114,14 +98,13 @@ function watchLocation() {
     if (run !== locationRun) return;
     if (error.code === 1) {
       const message = "定位權限未開啟。請在手機瀏覽器的網站設定允許位置，再試一次。";
-    if (onlineRoom) { toggleOnlineShare(); status(message); }
-    else end(message);
+      stopOnlineShare();
+      status(message);
       return;
     }
     status(error.code === 3 ? "定位逾時，仍在等待更新。" : "暫時無法取得位置，請移到開闊處。");
   }, {enableHighAccuracy:false, maximumAge:5000, timeout:15000});
 }
-const identity = crypto.randomUUID?.() || String(Math.random());
 if (window.L) {
   elements.mapFallback.hidden = true;
   map = L.map("map").setView([23.993, 121.59], 14);
@@ -130,80 +113,15 @@ if (window.L) {
     maxZoom: 19
   }).addTo(map);
 } else {
-  elements.mapFallback.textContent = "地圖元件未載入。仍可操作房間示範。";
+  elements.mapFallback.textContent = "地圖目前無法載入，請重新整理。";
 }
 const status = message => { elements.status.textContent = message; };
-function send(type, data = {}) {
-  channel?.postMessage({type, from: identity, ...data});
-}
-function start(role, code, demo = false, online = false) {
-  if (!online && role !== "local" && !demo && typeof BroadcastChannel === "undefined") {
-    status("此瀏覽器無法進行雙分頁示範，請使用單人示範。");
-    return;
-  }
-  session = {role, code, demo, sharing:false, deadline:0, peer:null, pending:null, created:Date.now()};
-  if (!online && !demo && role !== "local") {
-    channel = new BroadcastChannel("p151-preview-" + code);
-    channel.onmessage = event => receive(event.data);
-  }
+function start(role, code) {
+  session = {role, sharing:false, deadline:0, pending:null, created:Date.now()};
   elements.lobby.hidden = true;
   elements.room.hidden = false;
   elements.roomCode.textContent = code;
-  elements.roomCode.previousSibling.textContent = role === "local" ? "" : "房間 ";
-  elements.exit.textContent = role === "local" ? "停止定位" : "離開房間";
-  elements.demoControls.hidden = !demo;
-  if (demo) {
-    pair("demo", Date.now() + halfHour);
-  } else if (online) {
-    status("正在連線。");
-  } else if (role === "guest") {
-    send("request");
-    status("已送出加入申請，等待建立者確認。");
-  } else if (role === "host") {
-    send("host-check");
-    status("請朋友在另一個分頁輸入同一組房間碼。");
-  }
-  render();
 }
-function pair(peer, deadline) {
-  session.peer = peer;
-  session.deadline = deadline;
-  session.pending = null;
-  status("配對完成。按下「開始分享位置」即可顯示示範座標。");
-  render();
-}
-function receive(message) {
-  if (!session || Date.now() >= (session.deadline || Infinity)) return;
-  const {type, from} = message;
-  if (session.role === "host" && type === "host-check") send("host-exists", {to:from});
-  if (session.role === "host" && type === "host-exists" && message.to === identity) {
-    end("這組房間碼已有人使用，請換一組。");
-    return;
-  }
-  if (session.role === "host" && !session.peer && type === "request" && !session.pending) {
-    session.pending = from;
-    status("有一位朋友申請加入。");
-  }
-  if (session.role === "host" && type === "request" && session.peer && session.peer !== from) {
-    send("full", {to:from});
-  }
-  if (session.role === "host" && type === "cancel" && session.pending === from) {
-    session.pending = null;
-    status("對方已取消申請。");
-  }
-  if (session.role === "guest" && !session.peer && message.to === identity) {
-    if (type === "accept") pair(from, message.deadline);
-    if (type === "full") { end("這個房間已滿。"); return; }
-  }
-  if (from === session.peer) {
-    if (type === "point") peerPosition = {coords:message.coords, seen:Date.now()};
-    if (type === "stop") { peerPosition = null; status("對方已停止分享。"); }
-    if (type === "extend") session.deadline = Math.max(session.deadline, message.deadline);
-    if (type === "leave") { end("對方已離開房間。"); return; }
-  }
-  render();
-}
-function myCoords() { return session.role === "host" ? origin : other; }
 function layer(previous, coords, style) {
   previous?.remove();
   if (!map || !coords) return null;
@@ -224,7 +142,7 @@ function render() {
   const now = Date.now();
   const deadline = session?.deadline || 0;
   const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
-  const mine = onlineRoom?.testActive || localPosition?.coords || (session?.demo && session.sharing ? myCoords() : null);
+  const mine = onlineRoom?.testActive || localPosition?.coords;
   const mineAccuracy = onlineRoom?.testActive ? 0 : localPosition?.accuracy;
   const mineAge = localPosition ? Math.max(0, Math.floor((now - localPosition.seen) / 1000)) : 0;
   const mineStale = mineAge >= staleAfter / 1000;
@@ -241,9 +159,6 @@ function render() {
   elements.share.disabled = Boolean(onlineRoom?.needsStop);
   elements.share.textContent = session?.sharing ? "停止分享" : "開始分享位置";
   elements.approve.hidden = !session?.pending;
-  elements.fast.disabled = !deadline || remaining <= 300;
-  elements.freeze.disabled = !session?.sharing;
-  elements.freeze.textContent = session?.frozen ? "恢復位置更新" : "模擬位置過期";
   elements.fit.disabled = !(map && mine && theirs);
   elements.distance.textContent = mine && theirs ? (stale ? "最後位置相距 " : "相距 ") + distance(mine,theirs) + " 公尺" : "";
   elements.freshness.textContent = peerPosition?.simulation ? "對方 · 測試位置"
@@ -266,11 +181,8 @@ function render() {
 }
 function end(message) {
   stopLocation();
-  channel?.close();
-  channel = null;
   session = null;
   peerPosition = null;
-  lastSent = 0;
   elements.room.hidden = true;
   elements.lobby.hidden = false;
   status(message);
@@ -280,85 +192,39 @@ elements.roomForm.addEventListener("submit", event => {
   event.preventDefault();
   void openOnlineRoom(event.submitter?.value || "host", elements.code.value);
 });
-elements.testLocation.onclick = testLocation;
-elements.demo.onclick = () => start("host","048215",true);
 elements.approve.onclick = () => {
-  if (onlineRoom) { onlineRoom.approvalId = session.pending; onlineRoom.action = "approve"; onlineRoom.nextPoll = 0; void syncOnlineRoom(); return; }
-  const peer = session.pending;
-  if (!peer) return;
-  const deadline = Date.now() + halfHour;
-  pair(peer, deadline);
-  send("accept", {to:peer, deadline});
+  if (!onlineRoom || !session.pending) return;
+  onlineRoom.approvalId = session.pending;
+  onlineRoom.action = "approve";
+  onlineRoom.nextPoll = 0;
+  void syncOnlineRoom();
 };
-elements.share.onclick = () => {
-  if (onlineRoom) { toggleOnlineShare(); return; }
-  if (!session?.deadline || Date.now() >= session.deadline) return;
-  session.sharing = !session.sharing;
-  if (session.sharing) {
-    lastSent = 0;
-    tick();
-    status("正在分享示範位置。");
-  } else {
-    send("stop");
-    if (session.demo) peerPosition = null;
-    status("已停止分享自己的位置。");
-  }
-  render();
-};
-elements.exit.onclick = () => {
-  if (onlineRoom) { closeOnlineRoom("已離開房間。", true); return; }
-  if (session?.role === "local") { end("已停止手機定位。"); return; }
-  send(session.peer ? "leave" : "cancel");
-  end("已離開房間。");
-};
+elements.share.onclick = () => { if (onlineRoom) toggleOnlineShare(); };
+elements.exit.onclick = () => { if (onlineRoom) closeOnlineRoom("已離開房間。", true); };
 elements.extend.onclick = () => {
-  if (onlineRoom) { onlineRoom.action = "extend"; onlineRoom.nextPoll = 0; void syncOnlineRoom(); return; }
-  const now = Date.now();
-  if (!session?.deadline || session.deadline <= now || session.deadline - now > 300_000) return;
-  session.deadline += halfHour;
-  send("extend", {deadline:session.deadline});
-  status("房間已延長 30 分鐘。");
-  render();
-};
-elements.fast.onclick = () => { session.deadline = Date.now() + 300_000; render(); };
-elements.freeze.onclick = () => {
-  session.frozen = !session.frozen;
-  if (session.frozen && peerPosition) peerPosition.seen = Date.now() - staleAfter;
-  else lastSent = 0;
-  tick();
+  if (!onlineRoom) return;
+  onlineRoom.action = "extend";
+  onlineRoom.nextPoll = 0;
+  void syncOnlineRoom();
 };
 elements.fit.onclick = () => {
-  const mine = onlineRoom?.testActive || localPosition?.coords || (session?.demo && session.sharing ? myCoords() : null);
+  const mine = onlineRoom?.testActive || localPosition?.coords;
   if (map && mine && peerPosition) map.fitBounds([mine,peerPosition.coords],{padding:[45,45],maxZoom:17});
 };
 function tick() {
-  if (!session) return;
-  const now = Date.now();
-  if (onlineRoom) {
-    if (onlineRoom.expires && now >= onlineRoom.expires) { closeOnlineRoom("房間已到期。"); return; }
-    void syncOnlineRoom();
-    render();
+  if (!onlineRoom) return;
+  if (onlineRoom.expires && Date.now() >= onlineRoom.expires) {
+    closeOnlineRoom("房間已到期。");
     return;
   }
-  if (session.role !== "local" && now >= (session.deadline || session.created + halfHour)) {
-    end("房間已到期，位置分享已結束。");
-    return;
-  }
-  if (session.sharing && now - lastSent >= 4000) {
-    lastSent = now;
-    send("point", {coords:myCoords()});
-    if (session.demo && !session.frozen) peerPosition = {coords:other,seen:now};
-  }
+  void syncOnlineRoom();
   render();
 }
 window.addEventListener("pagehide", () => {
-  if (!session) return;
-  if (onlineRoom) { closeOnlineRoom("", true); return; }
-  send(session.peer ? "leave" : "cancel");
-  end("");
+  if (onlineRoom) closeOnlineRoom("", true);
 });
 setInterval(tick, 250);
 </script>
-<script src="diagnostics.js?v=0.2.2"></script>
+<script src="diagnostics.js?v=0.2.3"></script>
 </body>
 </html>
