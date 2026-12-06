@@ -7,20 +7,27 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{font-family:system-ui,sans-serif;color:#173e36;background:#f5f7f0;--ink:#173e36;--green:#215847;--line:#d8e4d9}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header,main,footer{max-width:1170px;margin:auto;padding-inline:clamp(16px,4vw,54px)}header{display:flex;align-items:center;justify-content:space-between;padding-block:19px;border-bottom:1px solid var(--line)}.brand{font-size:20px;font-weight:750}.brand span{margin-left:.65rem;font-size:14px;font-weight:500;color:#526b61}.tag{font-size:13px;color:#526b61}main{padding-block:clamp(22px,5vw,64px);display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:clamp(18px,4vw,55px);align-items:start}h1{margin:.4rem 0 .75rem;font-size:clamp(33px,4vw,52px);letter-spacing:-.07em;line-height:1.13}p{line-height:1.65;margin:.6rem 0 1rem}.muted{color:#4e665c;font-size:14px}.card{margin-top:22px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:18px}label{display:block;font-weight:650;margin-bottom:6px}input{width:100%;border:1px solid #8da59a;border-radius:10px;padding:10px 12px;font:600 22px ui-monospace,monospace;letter-spacing:.2em;color:var(--ink);background:#fcfdfb}button{cursor:pointer;font:inherit;font-weight:650;padding:10px 12px;border:1px solid var(--green);border-radius:10px;color:white;background:var(--green);min-height:44px}button.secondary{background:white;color:var(--green)}button:disabled{opacity:.55;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1 1 auto}.mapcard{background:white;border:1px solid var(--line);border-radius:22px;overflow:hidden}.maphead,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px}.maphead strong{font-size:17px}#map{height:clamp(320px,59vh,620px);background:#e0ebdc;position:relative;isolation:isolate}#mapFallback{position:absolute;inset:0;display:grid;place-content:center;padding:20px;text-align:center}.legend{justify-content:flex-start;font-size:14px}.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}.me{background:#235ec1}.peer{background:#b14b20}.pin{border:3px solid white;border-radius:50%;box-shadow:0 2px 8px #20382c80}.stale{background:#60706a}.warning{padding:12px;background:#fff4cb;border-radius:10px;margin-top:12px}.warning p{margin:0 0 8px}#clock{font:700 32px ui-monospace,monospace;margin:12px 0}footer{padding-bottom:24px;color:#4e665c;font-size:13px}@media(max-width:720px){main{grid-template-columns:1fr}#map{height:45vh;min-height:290px}.brand span{display:inline-block}.card{margin-top:12px}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header,main,footer{max-width:1170px;margin:auto;padding-inline:clamp(16px,4vw,54px)}header{display:flex;align-items:center;justify-content:space-between;padding-block:19px;border-bottom:1px solid var(--line)}.tag{font-size:13px;color:#526b61}main{padding-block:clamp(22px,5vw,64px);display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:clamp(18px,4vw,55px);align-items:start}h1{margin:.4rem 0 .75rem;font-size:clamp(33px,4vw,52px);letter-spacing:-.07em;line-height:1.13}p{line-height:1.65;margin:.6rem 0 1rem}.muted{color:#4e665c;font-size:14px}.card{margin-top:22px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:18px}label{display:block;font-weight:650;margin-bottom:6px}input{width:100%;border:1px solid #8da59a;border-radius:10px;padding:10px 12px;font:600 22px ui-monospace,monospace;letter-spacing:.2em;color:var(--ink);background:#fcfdfb}button{cursor:pointer;font:inherit;font-weight:650;padding:10px 12px;border:1px solid var(--green);border-radius:10px;color:white;background:var(--green);min-height:44px}button.secondary{background:white;color:var(--green)}button:disabled{opacity:.55;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1 1 auto}.mapcard{background:white;border:1px solid var(--line);border-radius:22px;overflow:hidden}.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px}#map{height:clamp(320px,59vh,620px);background:#e0ebdc;position:relative;isolation:isolate}#mapFallback{position:absolute;inset:0;display:grid;place-content:center;padding:20px;text-align:center}.legend{justify-content:flex-start;font-size:14px}.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}.me{background:#235ec1}.peer{background:#b14b20}.pin{border:3px solid white;border-radius:50%;box-shadow:0 2px 8px #20382c80}.stale{background:#60706a}.warning{padding:12px;background:#fff4cb;border-radius:10px;margin-top:12px}.warning p{margin:0 0 8px}#clock{font:700 32px ui-monospace,monospace;margin:12px 0}footer{padding-bottom:24px;color:#4e665c;font-size:13px}@media(max-width:720px){main{grid-template-columns:1fr}#map{height:45vh;min-height:290px}.card{margin-top:12px}}
 footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}footer form{max-width:360px;margin-top:12px}footer input{margin-bottom:10px;font:inherit;letter-spacing:normal}
 .pin.me,.pin.peer{animation:location-blink 1.6s steps(1,end) infinite}
 @keyframes location-blink{0%{opacity:1}50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pin.me,.pin.peer{animation:none}}
+.map-toolbar{justify-content:flex-end;gap:.65rem;padding-block:12px;font-size:.875rem}
+.map-toolbar label{margin:0;font-weight:600}
+.map-toolbar select,.home-link{font:inherit;color:var(--green);min-height:36px}
+.map-toolbar select{background:#fff;border:1px solid #8da59a;border-radius:8px;padding:.35rem .5rem}
+.home-link{display:inline-flex;align-items:center;padding:.35rem .65rem;border-radius:8px;text-decoration:none}
+.home-link:hover{background:#e0ebdc}
+.home-link:focus-visible,.map-toolbar select:focus-visible{outline:2px solid #235ec1;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><div class="brand"><a href="./" data-language-link data-i18n>返回首頁</a></div><div><label for="language" data-i18n>語言</label>
+<header class="map-toolbar"><a class="home-link" href="./" data-language-link data-i18n>首頁</a><label for="language" data-i18n>語言</label>
 <select id="language">
 <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
 <option value="en" lang="en">English</option>
 <option value="ja" lang="ja">日本語</option>
-</select></div></header>
+</select></header>
 <main>
 <section>
 <h1 data-i18n>我在這裡，你呢？</h1>
@@ -48,12 +55,11 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 <p id="status" class="muted" role="status"></p>
 </section>
 <section class="mapcard" data-i18n-aria aria-label="兩人位置地圖">
-<div class="maphead"><strong data-i18n>會合地圖</strong><button class="secondary" id="fit" disabled data-i18n>同時看見兩人</button></div>
 <div id="map"><div id="mapFallback" data-i18n>地圖載入中</div></div>
 <div class="legend"><span><i class="swatch me"></i><span data-i18n>我</span></span><span><i class="swatch peer"></i><span data-i18n>對方</span></span><span id="distance" class="muted"></span><span id="freshness" class="muted"></span><span id="myFix" class="muted"></span></div>
 </section>
 </main>
-<footer>P151 · <span data-i18n>慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n>好玩實驗室</a> · Web Version V0.3.3
+<footer>P151 · <span data-i18n>慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n>好玩實驗室</a> · Web Version V0.3.4
 <details><summary data-i18n>位置與地圖資料</summary><p data-i18n>開始分享後，位置只提供給完成配對的對方。使用地圖時，瀏覽器會向 OpenStreetMap 載入圖磚。</p></details>
 <details id="diagnostics">
 <summary data-i18n>定位診斷(管理權限)</summary>
@@ -74,9 +80,9 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 </details>
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="language.js?v=0.3.3"></script>
+<script src="language.js?v=0.3.4"></script>
 <script>initializeLanguage();</script>
-<script src="location-room.js?v=0.3.3"></script>
+<script src="location-room.js?v=0.3.4"></script>
 <script>
 "use strict";
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map(element => [element.id, element]));
@@ -202,7 +208,6 @@ function render() {
   if (elements.share.disabled !== shareDisabled) elements.share.disabled = shareDisabled;
   if (elements.share.textContent !== shareLabel) elements.share.textContent = shareLabel;
   elements.approve.hidden = !session?.pending;
-  elements.fit.disabled = !(map && mine && theirs);
   if (!map || !mine || !theirs) {
     framedMapSize = null;
   } else {
@@ -265,10 +270,6 @@ elements.extend.onclick = () => {
   onlineRoom.nextPoll = 0;
   void syncOnlineRoom();
 };
-elements.fit.onclick = () => {
-  const mine = onlineRoom?.testActive || localPosition?.coords;
-  framedMapSize = frameBothLocations(mine, peerPosition?.coords);
-};
 function tick() {
   if (!onlineRoom) return;
   if (onlineRoom.expires && Date.now() >= onlineRoom.expires) {
@@ -283,6 +284,6 @@ window.addEventListener("pagehide", () => {
 });
 setInterval(tick, 250);
 </script>
-<script src="diagnostics.js?v=0.3.3"></script>
+<script src="diagnostics.js?v=0.3.4"></script>
 </body>
 </html>
