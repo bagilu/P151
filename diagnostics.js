@@ -29,7 +29,7 @@ elements.togglePassword.onclick = () => setPasswordVisibility(elements.diagnosti
 elements.diagnosticsLogin.addEventListener("submit", async event => {
   event.preventDefault();
   if (session) {
-    elements.diagnosticsStatus.textContent = t("請先離房或結束目前的定位測試，再登入選點。");
+    elements.diagnosticsStatus.textContent = t("請先離開群組或結束目前的定位測試，再登入選點。");
     return;
   }
   const password = elements.diagnosticsPassword.value;
@@ -55,7 +55,7 @@ elements.diagnosticsLogin.addEventListener("submit", async event => {
       return;
     }
     if (session) {
-      elements.diagnosticsStatus.textContent = t("請先離房或結束目前的定位測試，再登入選點。");
+      elements.diagnosticsStatus.textContent = t("請先離開群組或結束目前的定位測試，再登入選點。");
       return;
     }
     diagnosticsToken = data.access_token;
@@ -84,13 +84,13 @@ function renderDiagnostics() {
   elements.diagnosticsRoomHint.hidden = !enabled;
   elements.diagnosticsRoomHint.textContent = selectedTestPoint
     ? t("已選測試點 {lat}，{lng}", selectedTestPoint)
-    : t("請先點選地圖上的測試位置，再建立房間或申請加入。");
+    : t("請先點選地圖上的測試位置，再建立群組或申請加入。");
   elements.hostRoom.disabled = roomNeedsPoint;
   elements.joinRoom.disabled = roomNeedsPoint;
   elements.diagnosticsHint.textContent = paired
-    ? t("配對完成，可在房間按「分享測試位置」。")
+    ? t("配對完成，可在群組按「分享測試位置」。")
     : onlineRoom ? t("已鎖定測試點，等待雙人配對。")
-    : t("先點選地圖上的測試位置，再建立房間或申請加入。");
+    : t("先點選地圖上的測試位置，再建立群組或申請加入。");
   const canShare = Boolean(enabled && paired && selectedTestPoint && !onlineRoom.testActive);
   elements.diagnosticsShare.hidden = !canShare;
   elements.diagnosticsShare.disabled = !canShare || onlineRoom.needsStop
