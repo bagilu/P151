@@ -20,15 +20,15 @@ async function roomRequest(room, operation, fix = null, keepalive = false) {
 async function openOnlineRoom(role, code) {
   if (session) return;
   if (diagnosticsToken && !selectedTestPoint) {
-    status("請先點選地圖上的測試位置，再進行配對。");
+    status(t("請先點選地圖上的測試位置，再進行配對。"));
     return;
   }
   if (!locationServiceUrl || !locationServiceAnonKey) {
-    status("雙手機分享服務尚未設定。");
+    status(t("雙手機分享服務尚未設定。"));
     return;
   }
   if (!crypto.randomUUID) {
-    status("請用手機瀏覽器直接開啟 HTTPS 網頁。");
+    status(t("請用手機瀏覽器直接開啟 HTTPS 網頁。"));
     return;
   }
   start(role, code);
@@ -36,7 +36,7 @@ async function openOnlineRoom(role, code) {
     code, token: crypto.randomUUID(), opening: role === "host" ? "create" : "join",
     nextPoll: 0, lastFix: null, needsStop: false
   };
-  status("正在連線。");
+  status(t("正在連線。"));
   void syncOnlineRoom();
 }
 
@@ -58,15 +58,15 @@ async function syncOnlineRoom() {
       : await roomRequest(room, operation, payload);
     if (room !== onlineRoom) return;
     if (operation === "diagnostics" && state.error === "forbidden") {
-      disableDiagnostics("登入已失效或權限已取消，請重新登入。");
+      disableDiagnostics(t("登入已失效或權限已取消，請重新登入。"));
       return;
     }
     if (state.error) {
       closeOnlineRoom({
-        unavailable: "房間碼已使用或房間已有申請者。",
-        ended: "房間不存在、已到期或對方已離開。",
-        invalid: "房間服務拒絕了這次操作，位置分享已結束。"
-      }[state.error] || "房間服務回應異常。");
+        unavailable: t("房間碼已使用或房間已有申請者。"),
+        ended: t("房間不存在、已到期或對方已離開。"),
+        invalid: t("房間服務拒絕了這次操作，位置分享已結束。")
+      }[state.error] || t("房間服務回應異常。"));
       return;
     }
     room.opening = null;
@@ -76,7 +76,7 @@ async function syncOnlineRoom() {
       room.testActive = [testFix.lat,testFix.lng];
       previewPin?.remove();
       previewPin = null;
-      elements.diagnosticsStatus.textContent = "測試位置已送出，對方會看到「測試位置」標示。";
+      elements.diagnosticsStatus.textContent = t("測試位置已送出，對方會看到「測試位置」標示。");
     }
     if (operation === action) room.action = null;
     if (operation === "point") room.lastFix = fix;
@@ -92,19 +92,19 @@ async function syncOnlineRoom() {
       peerPosition = {...state.peer, sourceTime:state.peer.seen, seen:now - (state.serverTime - state.peer.seen)};
       if (!previousPeer && !localPosition && map) map.setView(peerPosition.coords, 16);
     }
-    if (state.paired && !wasPaired) status("配對完成。你可以自行開始分享位置。");
+    if (state.paired && !wasPaired) status(t("配對完成。你可以自行開始分享位置。"));
     else if (!state.paired) status(state.pending
-      ? "有人申請加入，確認是你的朋友後再核准。"
-      : session.role === "host" ? "請朋友輸入相同房間碼並申請加入。" : "已申請加入，等待房主確認。");
-    else if (operation === "extend") status("房間到期時間已同步。");
-    else if (operation === "stop") status("已停止分享位置。");
-    else if (room.offline) status("連線已恢復。");
+      ? t("有人申請加入，確認是你的朋友後再核准。")
+      : session.role === "host" ? t("請朋友輸入相同房間碼並申請加入。") : t("已申請加入，等待房主確認。"));
+    else if (operation === "extend") status(t("房間到期時間已同步。"));
+    else if (operation === "stop") status(t("已停止分享位置。"));
+    else if (room.offline) status(t("連線已恢復。"));
     room.offline = false;
   } catch {
     if (room === onlineRoom) {
       room.offline = true;
-      status(room.needsStop ? "已停止取得定位，正在重試通知對方。" : "連線暫時中斷，正在重試。");
-      if (room.opening && Date.now() - session.created > 30000) closeOnlineRoom("暫時無法連上房間服務。");
+      status(room.needsStop ? t("已停止取得定位，正在重試通知對方。") : t("連線暫時中斷，正在重試。"));
+      if (room.opening && Date.now() - session.created > 30000) closeOnlineRoom(t("暫時無法連上房間服務。"));
     }
   } finally {
     room.busy = false;
@@ -120,7 +120,7 @@ function toggleOnlineShare() {
   } else {
     if (onlineRoom.needsStop) return;
     if (!window.isSecureContext || !navigator.geolocation) {
-      status("請在支援定位的手機瀏覽器開啟此頁。");
+      status(t("請在支援定位的手機瀏覽器開啟此頁。"));
       return;
     }
     session.sharing = true;
@@ -138,8 +138,8 @@ function stopOnlineShare() {
   onlineRoom.testActive = null;
   onlineRoom.needsStop = true;
   onlineRoom.nextPoll = 0;
-  status("已停止取得定位，正在通知對方。");
-  elements.diagnosticsStatus.textContent = diagnosticsToken ? "定位診斷已啟用。" : "";
+  status(t("已停止取得定位，正在通知對方。"));
+  elements.diagnosticsStatus.textContent = diagnosticsToken ? t("定位診斷已啟用。") : "";
   void syncOnlineRoom();
   render();
 }
@@ -148,7 +148,7 @@ function closeOnlineRoom(message, notify = false) {
   const room = onlineRoom;
   onlineRoom = null;
   resetDiagnosticsSelection();
-  if (diagnosticsToken) elements.diagnosticsStatus.textContent = "定位診斷已啟用。";
+  if (diagnosticsToken) elements.diagnosticsStatus.textContent = t("定位診斷已啟用。");
   if (notify && room) void roomRequest(room, "leave", null, true).catch(() => {});
   end(message);
 }
