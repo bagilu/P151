@@ -20,6 +20,12 @@ async function diagnosticsRequest(token, room = null, fix = null) {
   return response.json();
 }
 
+function setPasswordVisibility(visible) {
+  elements.diagnosticsPassword.type = visible ? "text" : "password";
+  elements.togglePassword.textContent = visible ? "隱藏密碼" : "顯示密碼";
+}
+elements.togglePassword.onclick = () => setPasswordVisibility(elements.diagnosticsPassword.type === "password");
+
 elements.diagnosticsLogin.addEventListener("submit", async event => {
   event.preventDefault();
   if (session) {
@@ -28,6 +34,7 @@ elements.diagnosticsLogin.addEventListener("submit", async event => {
   }
   const password = elements.diagnosticsPassword.value;
   elements.diagnosticsPassword.value = "";
+  setPasswordVisibility(false);
   elements.diagnosticsLoginButton.disabled = true;
   elements.diagnosticsStatus.textContent = "正在驗證 P130 帳號。";
   try {

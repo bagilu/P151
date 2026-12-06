@@ -24,14 +24,14 @@ async function openOnlineRoom(role, code) {
     return;
   }
   if (!locationServiceUrl || !locationServiceAnonKey) {
-    status("雙手機分享服務尚未設定。你仍可使用單機定位和單人示範。");
+    status("雙手機分享服務尚未設定。");
     return;
   }
   if (!crypto.randomUUID) {
     status("請用手機瀏覽器直接開啟 HTTPS 網頁。");
     return;
   }
-  start(role, code, false, true);
+  start(role, code);
   onlineRoom = {
     code, token: crypto.randomUUID(), opening: role === "host" ? "create" : "join",
     nextPoll: 0, lastFix: null, needsStop: false
