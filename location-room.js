@@ -42,14 +42,21 @@ async function syncOnlineRoom() {
   const fix = session.sharing ? localPosition : null;
   const action = room.action;
   const canSend = fix && fix !== room.lastFix && Date.now() - fix.seen < staleAfter;
-  const operation = room.opening || (room.needsStop ? "stop" : action || (canSend ? "point" : "status"));
+  const testFix = room.testFix;
+  const operation = room.opening || (room.needsStop ? "stop" : action || (testFix ? "diagnostics" : canSend ? "point" : "status"));
   const payload = operation === "point"
     ? {lat: fix.coords[0], lng: fix.coords[1], accuracy: fix.accuracy}
     : operation === "approve" ? {requestId: room.approvalId} : null;
   room.busy = true;
   try {
-    const state = await roomRequest(room, operation, payload);
+    const state = operation === "diagnostics"
+      ? await diagnosticsRequest(diagnosticsToken, room, testFix)
+      : await roomRequest(room, operation, payload);
     if (room !== onlineRoom) return;
+    if (operation === "diagnostics" && state.error === "forbidden") {
+      disableDiagnostics("登入已失效或權限已取消，請重新登入。");
+      return;
+    }
     if (state.error) {
       closeOnlineRoom({
         unavailable: "房間碼已使用或房間已有申請者。",
@@ -60,6 +67,12 @@ async function syncOnlineRoom() {
     }
     room.opening = null;
     if (operation === "stop") room.needsStop = false;
+    if (operation === "diagnostics" && room.testFix === testFix) {
+      room.testFix = null;
+      room.testActive = [testFix.lat,testFix.lng];
+      resetDiagnosticsSelection();
+      elements.diagnosticsStatus.textContent = "測試位置已送出，對方會看到「測試位置」標示。";
+    }
     if (operation === action) room.action = null;
     if (operation === "point") room.lastFix = fix;
     const now = Date.now();
@@ -70,7 +83,7 @@ async function syncOnlineRoom() {
     room.paired = state.paired;
     const previousPeer = peerPosition;
     if (!state.peer) peerPosition = null;
-    else if (previousPeer?.sourceTime !== state.peer.seen) {
+    else if (previousPeer?.sourceTime !== state.peer.seen || previousPeer?.simulation !== state.peer.simulation) {
       peerPosition = {...state.peer, sourceTime:state.peer.seen, seen:now - (state.serverTime - state.peer.seen)};
       if (!previousPeer && !localPosition && map) map.setView(peerPosition.coords, 16);
     }
@@ -98,12 +111,7 @@ async function syncOnlineRoom() {
 function toggleOnlineShare() {
   if (!session.deadline || Date.now() >= session.deadline) return;
   if (session.sharing) {
-    stopLocation();
-    session.sharing = false;
-    onlineRoom.lastFix = null;
-    onlineRoom.needsStop = true;
-    onlineRoom.nextPoll = 0;
-    status("已停止取得定位，正在通知對方。");
+    stopOnlineShare();
   } else {
     if (onlineRoom.needsStop) return;
     if (!window.isSecureContext || !navigator.geolocation) {
@@ -117,9 +125,25 @@ function toggleOnlineShare() {
   render();
 }
 
+function stopOnlineShare() {
+  stopLocation();
+  session.sharing = false;
+  onlineRoom.lastFix = null;
+  onlineRoom.testFix = null;
+  onlineRoom.testActive = null;
+  onlineRoom.needsStop = true;
+  onlineRoom.nextPoll = 0;
+  status("已停止取得定位，正在通知對方。");
+  elements.diagnosticsStatus.textContent = diagnosticsToken ? "定位診斷已啟用。" : "";
+  void syncOnlineRoom();
+  render();
+}
+
 function closeOnlineRoom(message, notify = false) {
   const room = onlineRoom;
   onlineRoom = null;
+  resetDiagnosticsSelection();
+  if (diagnosticsToken) elements.diagnosticsStatus.textContent = "定位診斷已啟用。";
   if (notify && room) void roomRequest(room, "leave", null, true).catch(() => {});
   end(message);
 }
