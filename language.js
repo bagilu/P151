@@ -347,6 +347,57 @@ const roomTranslations = {
   }
 };
 
+Object.assign(roomTranslations, {
+  "邀請朋友": {
+    "en": "Invite a friend",
+    "ja": "友達を招待"
+  },
+  "複製邀請網址": {
+    "en": "Copy invite link",
+    "ja": "招待リンクをコピー"
+  },
+  "傳送邀請": {
+    "en": "Share invite",
+    "ja": "招待を送る"
+  },
+  "邀請網址已複製。": {
+    "en": "Invite link copied.",
+    "ja": "招待リンクをコピーしました。"
+  },
+  "無法取得邀請網址，請重試。": {
+    "en": "Could not get an invite link. Try again.",
+    "ja": "招待リンクを取得できません。再試行してください。"
+  },
+  "你收到即時位置分享邀請。加入後，你的位置將與群組建立者分享，預設30分鐘，可隨時停止。": {
+    "en": "You have received a live location sharing invitation. Joining shares your location with the host for 30 minutes by default. You can stop at any time.",
+    "ja": "現在地の共有に招待されました。参加すると作成者に原則30分間位置情報を共有します。いつでも停止できます。"
+  },
+  "同意分享位置並加入": {
+    "en": "Agree and join",
+    "ja": "位置情報の共有に同意して参加"
+  },
+  "取消邀請": {
+    "en": "Cancel invitation",
+    "ja": "招待をキャンセル"
+  },
+  "邀請網址無效或已失效。": {
+    "en": "This invite is invalid or expired.",
+    "ja": "招待リンクが無効か期限切れです。"
+  },
+  "建立群組後可傳送邀請網址，朋友只需確認分享即可加入。也可手動輸入六位數群組碼。": {
+    "en": "Create a group and send an invite link. Your friend only needs to confirm sharing. You can also enter a six-digit code manually.",
+    "ja": "グループを作成して招待リンクを送信できます。相手は共有に同意するだけで参加できます。6桁のコードでも参加できます。"
+  },
+  "請加入我的位置分享群組（點開後可選擇分享即時位置，預設30分鐘）。": {
+    "en": "Join my location sharing group (open to choose to share your live location for 30 minutes by default).",
+    "ja": "位置情報共有グループへの招待です（リンクを開き、原則30分間の現在地共有に同意できます）。"
+  },
+  "請朋友開啟邀請網址，或輸入相同群組碼。": {
+    "en": "Ask your friend to open the invite or enter the same group code.",
+    "ja": "相手に招待リンクを開くか、同じコードを入力してもらってください。"
+  }
+});
+
 const supportedLanguages = new Set(["zh-Hant", "en", "ja"]);
 const languageStorageKey = "p151-language";
 let pageLanguage = "zh-Hant";
