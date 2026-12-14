@@ -38,7 +38,7 @@ footer{border-top:1px solid #cbd5c9}
 <section class="hero">
 <h1 id="title">我在這裡</h1>
 <p id="intro">和約好見面的人短暫分享位置，讓彼此在同一張地圖上找到對方。</p>
-<a id="openMap" class="cta" href="./map.html" data-language-link>開始使用地圖</a>
+<a id="openMap" class="cta" href="./map.html" data-language-link>雙人位置分享</a> <a id="openSolo" class="cta" style="background:white;color:#21513f;border:1px solid #21513f;margin-top:8px" href="./solo.html" data-language-link>單人定位</a>
 <img src="assets/images/hero.jpg" width="1440" height="810" data-i18n-alt alt="兩位朋友在車站廣場會合" fetchpriority="high">
 </section>
 <div class="grid">
@@ -48,7 +48,7 @@ footer{border-top:1px solid #cbd5c9}
 <section><h2 id="techTitle">使用技術</h2><p id="tech">網站由 GitHub Pages 提供，定位由手機瀏覽器取得，群組及位置交換由 Supabase 處理，地圖使用 Leaflet 與 OpenStreetMap。</p></section>
 </div>
 </main>
-<footer><span id="institution">慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" id="lab">好玩實驗室</a> · Web Version V0.4.0</footer>
+<footer><span id="institution">慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" id="lab">好玩實驗室</a> · Web Version V0.4.1</footer>
 <script src="language.js?v=0.4.0"></script>
 <script>
 "use strict";
@@ -56,7 +56,7 @@ const copy = {
   en: {
     languageLabel:"Language", title:"I'm Here",
     intro:"Share your location briefly with the person you're meeting so you can find each other on the same map.",
-    openMap:"Open the map", problemTitle:"Nearby but still looking for each other?",
+    openMap:"Share location for two", openSolo:"Solo location test", problemTitle:"Nearby but still looking for each other?",
     problem:"Stations, markets, and busy events can have several entrances. Giving directions over the phone often takes a few tries.",
     featuresTitle:"Location sharing for two", features:"A group holds up to two people. The map shows shared locations and straight-line distance. Each person chooses when to start or stop sharing. Paired groups last 30 minutes by default.",
     stepsTitle:"How to use", step1:"Enter a six-digit code to create a group and send your friend an invitation link.",
@@ -68,7 +68,7 @@ const copy = {
   ja: {
     languageLabel:"言語", title:"ここにいるよ",
     intro:"待ち合わせ相手と一時的に位置情報を共有して、同じ地図でお互いの居場所を確認できます。",
-    openMap:"地図を開く", problemTitle:"近くにいるのに、会えない？",
+    openMap:"2人で位置共有", openSolo:"単独測位", problemTitle:"近くにいるのに、会えない？",
     problem:"駅や市場、イベント会場には、入口や出口がいくつもあります。電話で場所を伝えるだけでは、なかなか会えないことがあります。",
     featuresTitle:"2人で位置情報を共有", features:"1つのグループに入れるのは2人までです。共有した位置と直線距離が地図に表示されます。共有の開始や停止は各自で選べます。グループの利用時間は、ペアリング完了から原則30分です。",
     stepsTitle:"使い方", step1:"1人が6桁のコードでグループを作成し、相手に招待リンクを送ります。",
