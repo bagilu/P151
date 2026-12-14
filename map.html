@@ -13,6 +13,11 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 .pin.me,.pin.peer{animation:location-blink 1.6s steps(1,end) infinite}
 @keyframes location-blink{0%{opacity:1}50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pin.me,.pin.peer{animation:none}}
+.trail-controls{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:14px}
+.trail-controls label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.trail-controls input{width:auto;accent-color:var(--green);min-width:18px;min-height:18px}
+.trail-controls p{flex-basis:100%;margin:0}
+.peer{background:#c23939}
 .map-toolbar{justify-content:flex-end;gap:.65rem;padding-block:12px;font-size:.875rem}
 .map-toolbar label{margin:0;font-weight:600}
 .map-toolbar select,.home-link{font:inherit;color:var(--green);min-height:36px}
@@ -63,10 +68,11 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 </section>
 <section class="mapcard" data-i18n-aria aria-label="兩人位置地圖">
 <div id="map"><div id="mapFallback" data-i18n>地圖載入中</div></div>
+<div class="trail-controls"><label><input id="showTrail" type="checkbox" checked><span id="trailLabel"></span></label><label><input id="showAccuracy" type="checkbox" checked><span id="accuracyLabel"></span></label><p id="trailNote" class="muted"></p></div>
 <div class="legend"><span><i class="swatch me"></i><span data-i18n>我</span></span><span><i class="swatch peer"></i><span data-i18n>對方</span></span><span id="distance" class="muted"></span><span id="freshness" class="muted"></span><span id="myFix" class="muted"></span></div>
 </section>
 </main>
-<footer>P151 · <span data-i18n>慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n>好玩實驗室</a> · Web Version V0.4.0
+<footer>P151 · <span data-i18n>慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n>好玩實驗室</a> · Web Version V0.5.0
 <details><summary data-i18n>位置與地圖資料</summary><p data-i18n>開始分享後，位置只提供給完成配對的對方。使用地圖時，瀏覽器會向 OpenStreetMap 載入圖磚。</p></details>
 <details id="diagnostics">
 <summary data-i18n>定位診斷(管理權限)</summary>
@@ -94,6 +100,58 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 "use strict";
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map(element => [element.id, element]));
 const staleAfter = 30_000;
+const trailWindow = 300_000;
+const trailLimit = 120;
+const trailText = {
+ "zh-Hant":["最近5分鐘軌跡","定位誤差範圍","深色為較新位置；圓圈為系統估計的誤差半徑，並非機率密度。虛線只連接測得位置，不代表實際行走路線。","對方定位誤差約 {accuracy} 公尺"],
+ en:["Last 5 minutes","Accuracy bounds","Darker marks are newer. Circles show estimated accuracy radii, not probability densities. Dashed lines connect reported fixes, not actual routes.","Other person's estimated accuracy: {accuracy} m"],
+ ja:["直近5分の軌跡","推定誤差範囲","濃い色は新しい位置です。円は推定誤差半径であり、確率密度ではありません。破線は測位点を結んだもので実際の経路ではありません。","相手の推定誤差：約 {accuracy} m"]
+};
+const trailWords=trailText[document.documentElement.lang]||trailText["zh-Hant"];
+elements.trailLabel.textContent=trailWords[0];
+elements.accuracyLabel.textContent=trailWords[1];
+elements.trailNote.textContent=trailWords[2];
+let ownTrail=[], otherTrail=[], trailGroup, trailSignature="";
+function collectTrail(history, fix, now) {
+  if (!fix || fix.simulation || !Array.isArray(fix.coords) || !Number.isFinite(fix.seen) ||
+      !Number.isFinite(fix.accuracy) || fix.accuracy < 0) return [];
+  const stamp=fix.sourceTime ?? fix.seen;
+  const next=history.filter(p=>now-p.seen<=trailWindow);
+  if (now-fix.seen<=trailWindow && !next.some(p=>p.stamp===stamp)) {
+    next.push({coords:fix.coords.slice(),accuracy:fix.accuracy,seen:fix.seen,stamp});
+    next.sort((a,b)=>a.seen-b.seen);
+  }
+  return next.slice(-trailLimit);
+}
+function renderTrail(now) {
+  if(!map)return;
+  if(!trailGroup)trailGroup=L.layerGroup().addTo(map);
+  ownTrail=collectTrail(ownTrail,session?.sharing&&!onlineRoom?.testActive?localPosition:null,now);
+  otherTrail=collectTrail(otherTrail,session?.deadline?peerPosition:null,now);
+  const show=elements.showTrail.checked, accuracy=elements.showAccuracy.checked;
+  const signature=JSON.stringify([show,accuracy,ownTrail.map(p=>p.stamp),otherTrail.map(p=>p.stamp),Math.floor(now/10000)]);
+  if(signature===trailSignature)return;
+  trailSignature=signature;
+  trailGroup.clearLayers();
+  if(!show)return;
+  for(const [history,color] of [[ownTrail,"#235ec1"],[otherTrail,"#c23939"]]) {
+    history.forEach((p,i)=>{
+      const fresh=Math.max(0,1-(now-p.seen)/trailWindow);
+      const opacity=.14+.72*fresh;
+      if(i>0 && p.seen-history[i-1].seen<=staleAfter) {
+        L.polyline([history[i-1].coords,p.coords],{color,opacity,weight:2,dashArray:"5 5",interactive:false}).addTo(trailGroup);
+      }
+      if(i===history.length-1)return;
+      if(accuracy&&p.accuracy>0)L.circle(p.coords,{radius:p.accuracy,color,opacity:opacity*.38,fillOpacity:.025+.075*fresh,weight:1,interactive:false}).addTo(trailGroup);
+      L.circleMarker(p.coords,{radius:3,color,weight:0,fillColor:color,fillOpacity:opacity,interactive:false}).addTo(trailGroup);
+    });
+  }
+}
+function applyAccuracyVisibility(){
+  for(const item of [myLayer,peerLayer])if(item)item.circle.setStyle({opacity:elements.showAccuracy.checked?.5:0,fillOpacity:elements.showAccuracy.checked?.13:0});
+}
+elements.showTrail.onchange=()=>render();
+elements.showAccuracy.onchange=()=>render();
 let map, session, myLayer, peerLayer, peerPosition;
 let localPosition = null;
 let watchId = null;
@@ -105,6 +163,7 @@ function stopLocation() {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   watchId = null;
   localPosition = null;
+  ownTrail=[];
 }
 function watchLocation() {
   const run = ++locationRun;
@@ -202,6 +261,7 @@ function render() {
     ? t("定位誤差約 {accuracy} 公尺 · {age} 秒前更新", {accuracy:Math.round(mineAccuracy), age:mineAge}) + (mineStale ? " · " + t("位置已過期") : "")
     : "";
   const theirs = peerPosition?.coords || null;
+  renderTrail(now);
   const age = peerPosition ? Math.max(0, Math.floor((now - peerPosition.seen) / 1000)) : 0;
   const stale = peerPosition && !peerPosition.simulation && age >= staleAfter/1000;
   elements.clock.hidden = !deadline;
@@ -246,16 +306,20 @@ function render() {
     drawnMineStale = mineStale;
   }
   if (theirs !== drawnPeer || stale !== drawnStale) {
-    peerLayer = layer(peerLayer, theirs, {className:stale?"stale":"peer",color:stale?"#60706a":"#b14b20",title:peerPosition?.simulation ? t("對方（測試位置）") : t("對方"),accuracy:peerPosition?.accuracy});
+    peerLayer = layer(peerLayer, theirs, {className:stale?"stale":"peer",color:stale?"#60706a":"#c23939",title:peerPosition?.simulation ? t("對方（測試位置）") : t("對方"),accuracy:peerPosition?.accuracy});
     drawnPeer = theirs;
     drawnStale = stale;
   }
+  applyAccuracyVisibility();
+  if(peerPosition&&!peerPosition.simulation&&Number.isFinite(peerPosition.accuracy))elements.freshness.textContent+=" · "+trailWords[3].replace("{accuracy}",Math.round(peerPosition.accuracy));
   renderDiagnostics();
 }
 function end(message) {
   stopLocation();
   session = null;
   peerPosition = null;
+  ownTrail=[];otherTrail=[];trailSignature="";
+  trailGroup?.clearLayers();
   elements.room.hidden = true;
   elements.language.disabled = false;
   elements.language.title = "";
