@@ -17,7 +17,17 @@ async function roomRequest(room, operation, fix = null, keepalive = false) {
   return response.json();
 }
 
-async function openOnlineRoom(role, code) {
+async function inviteRequest(room, operation, token = null) {
+  const response = await fetch(locationServiceUrl + "/rest/v1/rpc/P151_Invite", {
+    method:"POST", headers:{apikey:locationServiceAnonKey, Authorization:"Bearer "+locationServiceAnonKey,"Content-Type":"application/json"},
+    body:JSON.stringify({operation,room_code:room.code,member_token:room.token,invite_token:token}),
+    signal:AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error("Invite service unavailable");
+  return response.json();
+}
+
+async function openOnlineRoom(role, code, invitation = null) {
   if (session) return;
   if (diagnosticsToken && !selectedTestPoint) {
     status(t("請先點選地圖上的測試位置，再進行配對。"));
@@ -33,7 +43,8 @@ async function openOnlineRoom(role, code) {
   }
   start(role, code);
   onlineRoom = {
-    code, token: crypto.randomUUID(), opening: role === "host" ? "create" : "join",
+    code, token: crypto.randomUUID(), opening: invitation ? "redeem" : role === "host" ? "create" : "join",
+    invitation, autoShare:Boolean(invitation),
     nextPoll: 0, lastFix: null, needsStop: false
   };
   status(t("正在連線。"));
@@ -55,6 +66,7 @@ async function syncOnlineRoom() {
   try {
     const state = operation === "diagnostics"
       ? await diagnosticsRequest(diagnosticsToken, room, testFix)
+      : operation === "redeem" ? await inviteRequest(room,"redeem",room.invitation)
       : await roomRequest(room, operation, payload);
     if (room !== onlineRoom) return;
     if (operation === "diagnostics" && state.error === "forbidden") {
@@ -63,13 +75,14 @@ async function syncOnlineRoom() {
     }
     if (state.error) {
       closeOnlineRoom({
-        unavailable: t("群組碼已使用或群組已有申請者。"),
+        unavailable: t(operation === "redeem" ? "邀請網址無效或已失效。" : "群組碼已使用或群組已有申請者。"),
         ended: t("群組不存在、已到期或對方已離開。"),
         invalid: t("群組服務拒絕了這次操作，位置分享已結束。")
       }[state.error] || t("群組服務回應異常。"));
       return;
     }
     room.opening = null;
+    room.invitation = null;
     if (operation === "stop") room.needsStop = false;
     if (operation === "diagnostics" && room.testFix === testFix) {
       room.testFix = null;
@@ -92,10 +105,16 @@ async function syncOnlineRoom() {
       peerPosition = {...state.peer, sourceTime:state.peer.seen, seen:now - (state.serverTime - state.peer.seen)};
       if (!previousPeer && !localPosition && !room.testActive && map) map.setView(peerPosition.coords, 16);
     }
-    if (state.paired && !wasPaired) status(t("配對完成。你可以自行開始分享位置。"));
+    if (state.paired && !wasPaired) {
+      status(t("配對完成。你可以自行開始分享位置。"));
+      if (room.autoShare && !diagnosticsToken) {
+        room.autoShare = false;
+        toggleOnlineShare();
+      }
+    }
     else if (!state.paired) status(state.pending
       ? t("有人申請加入，確認是你的朋友後再核准。")
-      : session.role === "host" ? t("請朋友輸入相同群組碼並申請加入。") : t("已申請加入，等待群組建立者確認。"));
+      : session.role === "host" ? t("請朋友開啟邀請網址，或輸入相同群組碼。") : t("已申請加入，等待群組建立者確認。"));
     else if (operation === "extend") status(t("群組到期時間已同步。"));
     else if (operation === "stop") status(t("已停止分享位置。"));
     else if (room.offline) status(t("連線已恢復。"));
