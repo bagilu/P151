@@ -398,6 +398,13 @@ Object.assign(roomTranslations, {
   }
 });
 
+Object.assign(roomTranslations, {
+  "此瀏覽器不支援防休眠。": {en:"This browser cannot keep the screen awake.", ja:"このブラウザーは画面スリープ防止に対応していません。"},
+  "螢幕保持喚醒": {en:"Screen stays awake", ja:"画面スリープ防止中"},
+  "螢幕喚醒鎖已解除。": {en:"Screen wake lock released.", ja:"画面スリープ防止が解除されました。"},
+  "無法保持螢幕喚醒。": {en:"Unable to keep the screen awake.", ja:"画面スリープを防止できません。"}
+});
+
 const supportedLanguages = new Set(["zh-Hant", "en", "ja"]);
 const languageStorageKey = "p151-language";
 let pageLanguage = "zh-Hant";
