@@ -87,7 +87,7 @@ footer details{margin-top:12px}footer summary{cursor:pointer;width:max-content}f
 <div class="legend"><span><i class="swatch me"></i><span data-i18n>我</span></span><span><i class="swatch peer"></i><span data-i18n>對方</span></span><span id="distance" class="muted"></span><span id="freshness" class="muted"></span><span id="myFix" class="muted"></span></div>
 </section>
 </main>
-<footer>P151 · <span data-i18n>慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n>好玩實驗室</a> · Web Version V0.5.3
+<footer>P151 · <span data-i18n>慈濟大學｜經營管理學系</span>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n>好玩實驗室</a> · Web Version V0.5.4
 <details><summary data-i18n>位置與地圖資料</summary><p data-i18n>開始分享後，位置只提供給完成配對的對方。使用地圖時，瀏覽器會向 OpenStreetMap 載入圖磚。</p></details>
 <details id="diagnostics">
 <summary data-i18n>定位診斷(管理權限)</summary>
@@ -157,13 +157,13 @@ function renderTrail(now) {
         L.polyline([history[i-1].coords,p.coords],{color,opacity,weight:2,dashArray:"5 5",interactive:false}).addTo(trailGroup);
       }
       if(i===history.length-1)return;
-      if(accuracy&&p.accuracy>0)L.circle(p.coords,{radius:p.accuracy,color,opacity:opacity*.38,fillOpacity:.025+.075*fresh,weight:1,interactive:false}).addTo(trailGroup);
+      if(accuracy&&p.accuracy>0)L.circle(p.coords,{radius:p.accuracy,color,opacity:opacity*.15,fillOpacity:.004+.012*fresh,weight:1,interactive:false}).addTo(trailGroup);
       L.circleMarker(p.coords,{radius:3,color,weight:0,fillColor:color,fillOpacity:opacity,interactive:false}).addTo(trailGroup);
     });
   }
 }
 function applyAccuracyVisibility(){
-  for(const item of [myLayer,peerLayer])if(item)item.circle.setStyle({opacity:elements.showAccuracy.checked?.5:0,fillOpacity:elements.showAccuracy.checked?.13:0});
+  for(const item of [myLayer,peerLayer])if(item)item.circle.setStyle({opacity:elements.showAccuracy.checked?.2:0,fillOpacity:elements.showAccuracy.checked?.035:0});
 }
 elements.showTrail.onchange=()=>render();
 elements.showAccuracy.onchange=()=>render();
@@ -241,7 +241,7 @@ function layer(previous, coords, style) {
     previous.marker.options.title = style.title;
     return previous;
   }
-  const circle = L.circle(coords, {radius:style.accuracy ?? 30, color:style.color, opacity:.5, fillOpacity:.13, weight:1});
+  const circle = L.circle(coords, {radius:style.accuracy ?? 30, color:style.color, opacity:.2, fillOpacity:.035, weight:1});
   const marker = L.marker(coords, {icon:L.divIcon({className:"pin " + style.className, iconSize:[19,19]}), title:style.title});
   return {circle, marker, className:style.className, group:L.layerGroup([circle, marker]).addTo(map)};
 }
